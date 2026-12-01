@@ -17,19 +17,26 @@ export function ErrorState({
   more?: ReactNode;
   className?: string;
 }) {
+  const retry = (
+    <Button onClick={onRetry} disabled={pending}>
+      <RotateCw />
+      Retry
+    </Button>
+  );
   return (
     <EmptyState
       icon={CircleAlert}
       className={className}
       message="This couldn't be loaded. The details are in the error log."
       action={
-        <div className="flex gap-2">
-          <Button onClick={onRetry} disabled={pending}>
-            <RotateCw />
-            Retry
-          </Button>
-          {more}
-        </div>
+        more ? (
+          <div className="flex gap-2">
+            {retry}
+            {more}
+          </div>
+        ) : (
+          retry
+        )
       }
     />
   );

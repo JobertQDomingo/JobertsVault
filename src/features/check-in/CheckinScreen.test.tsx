@@ -7,7 +7,7 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
-import { beforeEach, expect, test, vi } from "vitest";
+import { beforeEach, expect, onTestFinished, test, vi } from "vitest";
 import type { Checkin } from "@/bindings/Checkin";
 import type { DueOccurrence } from "@/bindings/DueOccurrence";
 import {
@@ -604,6 +604,7 @@ test("a list that fails to load offers Open the app anyway beside Retry, for thi
 test("a step that throws while drawing shows the error page with Reload and Open the app anyway (CHK-10)", async () => {
   // React and the router report the render error on the console.
   const quiet = vi.spyOn(console, "error").mockImplementation(() => {});
+  onTestFinished(() => quiet.mockRestore());
   const { router } = open({ ...CHECKIN, start: null } as unknown as Checkin);
   expect(
     await screen.findByText("The check-in couldn't be shown."),
@@ -619,7 +620,6 @@ test("a step that throws while drawing shows the error page with Reload and Open
   fireEvent.click(anyway()[0]);
   await waitFor(() => expect(path(router)).toBe("/"));
   await screen.findByRole("navigation");
-  quiet.mockRestore();
 });
 
 test("holding Enter moves one step, not through them all", async () => {
