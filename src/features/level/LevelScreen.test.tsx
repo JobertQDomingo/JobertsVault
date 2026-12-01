@@ -245,7 +245,7 @@ test("the active focuses, the month's first, with a cap's bar under its sentence
   expect(lines).toEqual([
     "This month's focus: Pay E-wallet loan by Sat, Nov 28 · not paid yet",
     "This week's focus: Keep Dining Out under ₱1,500.00 · ₱640.00 so far",
-    "This week's focus: Stay under your ₱4,000.00 mid level · ₱2,310.00 this cycle",
+    "This week's focus: Stay under your ₱4,000.00 mid level this week · highest cycle ₱2,310.00",
     "This week's focus: Log on at least 5 days this week · 3 days so far",
   ]);
   const bar = screen.getByRole("progressbar");
@@ -274,7 +274,7 @@ test("a cap at exactly its target is amber, not red, and a card focus off its le
   expect(
     screen.getByText(/Stay under ₱3,500.00 on Credit card/).textContent,
   ).toBe(
-    "This week's focus: Stay under ₱3,500.00 on Credit card · ₱10.00 this cycle",
+    "This week's focus: Stay under ₱3,500.00 on Credit card this week · highest cycle ₱10.00",
   );
 });
 

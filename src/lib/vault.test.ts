@@ -1,6 +1,12 @@
 import { expect, test } from "vitest";
 import type { ConditionCode } from "@/bindings/ConditionCode";
-import { conditionGap, CONDITIONS, LEVEL_CONDITIONS } from "./vault";
+import {
+  conditionGap,
+  CONDITIONS,
+  focusText,
+  LEVEL_CONDITIONS,
+  type FocusNames,
+} from "./vault";
 
 const names = {
   money: (amount: number) => `₱${amount}`,
@@ -35,4 +41,34 @@ test("every condition code belongs to exactly one level and has its words", () =
   const codes = LEVEL_CONDITIONS.flat();
   expect(new Set(codes).size).toBe(codes.length);
   expect(codes.sort()).toEqual(Object.keys(CONDITIONS).sort());
+});
+
+test('a card-level focus ends with its own week or month, never "this cycle" (CHK-8)', () => {
+  const focusNames: FocusNames = {
+    money: (amount) => `₱${amount}`,
+    category: () => "",
+    account: (id) => `Card ${id}`,
+    cards: 1,
+    payment: () => undefined,
+    today: "2026-11-16",
+  };
+  const week = {
+    kind: "card_level" as const,
+    categoryId: null,
+    accountId: 4,
+    loanPaymentId: null,
+    target: 5000,
+    start: "2026-11-16",
+    end: "2026-11-22",
+  };
+  const month = { ...week, start: "2026-11-01", end: "2026-11-30" };
+  expect(focusText(week, focusNames, "hard")).toBe(
+    "Stay under your ₱5000 hard level this week",
+  );
+  expect(focusText(month, { ...focusNames, cards: 2 }, "mid")).toBe(
+    "Stay under Card 4's ₱5000 mid level this month",
+  );
+  expect(focusText(week, focusNames, null)).toBe(
+    "Stay under ₱5000 on Card 4 this week",
+  );
 });
