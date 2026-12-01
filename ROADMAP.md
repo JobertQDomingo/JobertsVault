@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | Active |
 | **Last updated** | 2026-12-01 |
-| **Current focus** | **Phase 6 · Borderless window**: review every doc against the shipped borderless window (`/task T02`) |
+| **Current focus** | **Phase 6 · Borderless window**: get ready to release `v1.1.0` (`/task T03a`), then the owner types `/release` |
 | **Related docs** | [PRD.md](docs/PRD.md) (requirements and IDs), [ARCHITECTURE.md](docs/ARCHITECTURE.md), [CLAUDE.md](CLAUDE.md) (definition of done) |
 
 This file is the progress tracker.
@@ -23,7 +23,7 @@ This file is the progress tracker.
 | **3 · Planning** | Recurring transactions, budgets, goals | `v0.3.0` | All P3 requirements done | 16 / 16 |
 | **4 · Loans & forecast** | Never miss a loan payment, and know what's safe to spend | `v0.4.0` | All P4 requirements done, and the real loans and paydays are set up in the installed app | 17 / 17 |
 | **5 · Check-in & polish** | Review every week and month, level up for real, and be ready for daily use for years | `v1.0.0` | All P5 requirements done, and a real weekly and monthly check-in finished in the installed app | 29 / 29 |
-| **6 · Borderless window** | No Windows title bar: the app's own minimize and close, and drag areas to move the window | `v1.1.0` | All P6 requirements done, and the installed `v1.1.0` is borderless, moves and minimizes and closes from its own buttons | 1 / 3 |
+| **6 · Borderless window** | No Windows title bar: the app's own minimize and close, and drag areas to move the window | `v1.1.0` | All P6 requirements done, and the installed `v1.1.0` is borderless, moves and minimizes and closes from its own buttons | 2 / 3 |
 
 ---
 
@@ -252,7 +252,7 @@ The first four were found while testing Phase 4 on the owner's data and left for
 The owner planned it on 2026-12-01 ([ADR 0015](docs/decisions/0015-borderless-window.md)). The rules are PRD §7.19, UI_FLOWS §1 and DESIGN_SYSTEM §9.2 (`WindowControls`). The content stays 1440 × 900, and nothing touches money, the database or the check-in's rules.
 
 - [x] No Windows title bar: `decorations: false`, `WindowControls` (Minimize and Close) at the end of the top bar, the drag areas, the three window permissions, and the window-fit tests measured without a title bar [WIN-1] [WIN-2]
-- [ ] Review every doc against the shipped app, and update any that drifted [WIN-1] [WIN-2]
+- [x] Review every doc against the shipped app, and update any that drifted [WIN-1] [WIN-2]
 - [ ] Release `v1.1.0` with `/release`, then use it in the installed app: it opens borderless, moves by the top bar, sidebar header and aurora, and minimizes and closes from its own buttons
 
 ---
