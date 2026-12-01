@@ -40,9 +40,9 @@ mod tests {
     // 1440 × 900 at 100% without a title bar, as measured in a dev build on 2026-12-01: Windows 11
     // keeps 8 px shadow borders at the sides and 9 px in all at the top and bottom (WIN-1).
     const AT_100: (u32, u32) = (1456, 909);
-    // The same at 125%, its borders scaled: 1800 × 1125 + 20 × 11.
+    // Estimates, not measured: the same at 125%, its borders scaled: 1800 × 1125 + 20 × 11.
     const AT_125: (u32, u32) = (1820, 1136);
-    // The fallback's 1280 × 800 at 125%: 1600 × 1000 + 20 × 11.
+    // Estimated too: the fallback's 1280 × 800 at 125%: 1600 × 1000 + 20 × 11.
     const FALLBACK_AT_125: (u32, u32) = (1620, 1011);
     // 1080p at 125%: about 816 px of 864 usable above the taskbar, 1020 physical (ADR 0008).
     const HD_AT_125: (u32, u32) = (1920, 1020);
@@ -67,13 +67,14 @@ mod tests {
 
     #[test]
     fn raised_display_scaling_falls_back() {
+        // Even 1032 px, a 1080p monitor's work area at 100%, is too short at 125%.
         assert_eq!(window_fit(AT_125, (1920, 1032)), FALLBACK);
         assert_eq!(window_fit(AT_125, HD_AT_125), FALLBACK);
     }
 
     #[test]
     fn hd_at_125_percent_gets_the_fallback_with_room_to_spare() {
-        // It needed about 1040 px (832 logical) with the title bar, past the 1020 there (ADR 0008's limit).
+        // It needed about 1049 px (839 at 100%) with the title bar, past the 1020 there (ADR 0008's limit).
         assert!(fits(FALLBACK_AT_125, HD_AT_125));
         assert!(HD_AT_125.1 - FALLBACK_AT_125.1 >= 9);
     }

@@ -98,7 +98,7 @@ export function AppShell() {
     "Alt+Home": () => {},
   });
   return (
-    // Its own 12 px around the panels moves the window; `main` never does, so its scrollbar scrolls (WIN-2).
+    // Its own 12 px around the sidebar and top bar moves the window; `main` never does, so its scrollbar scrolls (WIN-2).
     <div
       data-tauri-drag-region
       className="grid h-full grid-cols-[228px_minmax(0,1fr)] gap-3 p-3"

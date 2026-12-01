@@ -15,6 +15,7 @@ import { queryKeys } from "@/lib/queryKeys";
 import { SHORTCUTS } from "@/lib/shortcuts";
 import { routes } from "@/routes";
 import { AppShell } from "./AppShell";
+import { notify } from "./ui/toast";
 import { QuickAddProvider, useQuickAdd } from "./QuickAddProvider";
 import { CHECKIN_STATUS } from "@/test/fixtures";
 import { renderRoute, SETTINGS } from "@/test/render";
@@ -45,8 +46,8 @@ const title = () => screen.getByRole("heading", { level: 1 }).textContent;
 
 beforeEach(() => {
   vi.mocked(invoke).mockReset();
-  vi.mocked(minimizeWindow).mockReset();
-  vi.mocked(closeWindow).mockReset();
+  vi.mocked(minimizeWindow).mockReset().mockResolvedValue();
+  vi.mocked(closeWindow).mockReset().mockResolvedValue();
 });
 
 test("the sidebar lists the screens built so far and marks the current one", () => {
@@ -127,6 +128,14 @@ test("The top bar has Minimize and Close after + Add, and they minimize and clos
   expect(closeWindow).not.toHaveBeenCalled();
   fireEvent.click(within(bar).getByRole("button", { name: "Close" }));
   expect(closeWindow).toHaveBeenCalledOnce();
+});
+
+test("a refused window call says so instead of doing nothing", async () => {
+  const error = vi.spyOn(notify, "error");
+  renderAt("/");
+  vi.mocked(closeWindow).mockRejectedValue("not allowed");
+  fireEvent.click(screen.getByRole("button", { name: "Close" }));
+  await waitFor(() => expect(error).toHaveBeenCalledWith("not allowed"));
 });
 
 test("the scrolling area never moves the window, so its scrollbar scrolls (WIN-2)", () => {
