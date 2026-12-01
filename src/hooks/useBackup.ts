@@ -18,11 +18,13 @@ export function useBackupNow() {
     mutationFn: backupNow,
     onSuccess: ({ fileName }) => {
       notify.success(`Backup saved as ${fileName}`, {
-        label: "Open folder",
-        onClick: () =>
-          openBackupFolder().catch((error: Error) =>
-            notify.error(error.message),
-          ),
+        action: {
+          label: "Open folder",
+          onClick: () =>
+            openBackupFolder().catch((error: Error) =>
+              notify.error(error.message),
+            ),
+        },
       });
       return Promise.all([
         client.invalidateQueries({ queryKey: queryKeys.backup }),

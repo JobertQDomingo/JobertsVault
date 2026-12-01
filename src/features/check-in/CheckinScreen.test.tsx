@@ -22,6 +22,7 @@ import {
   PAY_BILL_DEFAULTS,
   PAYMENT_METHODS,
 } from "@/test/fixtures";
+import { notify } from "@/components/ui/toast";
 import { renderRoute, type Answers } from "@/test/render";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
@@ -51,6 +52,13 @@ const button = (name: string | RegExp) => screen.getByRole("button", { name });
 const say = () => screen.getByRole("heading", { level: 2 }).textContent;
 const stepLine = () => screen.getByText(/^Step \d+ of \d+/).textContent;
 const next = () => fireEvent.click(button(/^Next/));
+/** Where the toast holding `text` sits, e.g. "bottom center". */
+const placeOf = async (text: string) => {
+  const list = (await screen.findByText(text)).closest(
+    "[data-sonner-toaster]",
+  ) as HTMLElement;
+  return `${list.dataset.yPosition} ${list.dataset.xPosition}`;
+};
 
 /** Clicks Next until the step indicator names `name`. */
 async function goTo(name: string) {
@@ -374,7 +382,25 @@ test("Finish waits for a pick, saves it and opens the dashboard (CHK-7, F17)", a
   fireEvent.click(button("Finish"));
   await waitFor(() => expect(path(router)).toBe("/"));
   expect(complete).toHaveBeenCalledWith({ focus: CHECKIN.offers[1] });
-  expect(await screen.findByText("Check-in done")).toBeTruthy();
+  // On the screen Finish goes to, not between Back and Finish (CHK-11).
+  expect(await placeOf("Check-in done")).toBe("bottom right");
+});
+
+test("a toast opened over the check-in sits bottom centre, and bottom right once it's gone (CHK-11)", async () => {
+  open(CHECKIN);
+  await screen.findByText(/^Step 1 of/);
+  // As a form opened over it (quick-add, Pay bill, Pay, Record now) says "Saved".
+  act(() => {
+    notify.success("t02 saved over the check-in");
+  });
+  expect(await placeOf("t02 saved over the check-in")).toBe("bottom center");
+  cleanup();
+  renderRoute("/accounts", NAMES);
+  await screen.findByRole("navigation");
+  act(() => {
+    notify.success("t02 saved on accounts");
+  });
+  expect(await placeOf("t02 saved on accounts")).toBe("bottom right");
 });
 
 test("while Finish saves it keeps focus and a second press does nothing (A11Y-02)", async () => {
@@ -448,10 +474,10 @@ test("an account left as Doesn't match opens its details after Finish", async ()
   fireEvent.click(button("Finish"));
   await waitFor(() => expect(path(router)).toBe("/accounts/3"));
   expect(
-    await screen.findByText(
+    await placeOf(
       "Check-in done. Check this account against your real balance.",
     ),
-  ).toBeTruthy();
+  ).toBe("bottom right");
 });
 
 test("a refused Finish reloads the offers, clears a pick that's gone, and offers a way on (ADR 0014)", async () => {
@@ -477,9 +503,9 @@ test("a refused Finish reloads the offers, clears a pick that's gone, and offers
   await pickFocus();
   expect(screen.queryByText("Open the app anyway")).toBeNull();
   fireEvent.click(button("Finish"));
-  expect(
-    await screen.findByText("Pick one of the offered focuses."),
-  ).toBeTruthy();
+  expect(await placeOf("Pick one of the offered focuses.")).toBe(
+    "bottom center",
+  );
   await waitFor(() =>
     expect(
       screen.getAllByRole("radio").map((r) => r.getAttribute("aria-checked")),
@@ -616,10 +642,19 @@ test("a step that throws while drawing shows the error page with Reload and Open
   expect(button("Close")).toBeTruthy();
   expect(button(/Reload/)).toBeTruthy();
   expect(path(router)).toBe("/check-in");
+  // A form opened over it with Ctrl+N toasts bottom centre too (CHK-11).
+  act(() => {
+    notify.success("t02 saved over the error page");
+  });
+  expect(await placeOf("t02 saved over the error page")).toBe("bottom center");
   expect(anyway()).toHaveLength(1);
   fireEvent.click(anyway()[0]);
   await waitFor(() => expect(path(router)).toBe("/"));
   await screen.findByRole("navigation");
+  act(() => {
+    notify.success("t02 saved after the error page");
+  });
+  expect(await placeOf("t02 saved after the error page")).toBe("bottom right");
 });
 
 test("holding Enter moves one step, not through them all", async () => {

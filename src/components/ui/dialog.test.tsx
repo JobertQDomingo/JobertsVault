@@ -6,11 +6,11 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { useState } from "react";
-import { expect, test, vi } from "vitest";
+import { expect, onTestFinished, test, vi } from "vitest";
 import { Button } from "./button";
 import { ConfirmDialog, Dialog, DialogContent, DialogFooter } from "./dialog";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "./menu";
-import { notify, Toaster } from "./toast";
+import { notify, placeToasts, Toaster } from "./toast";
 
 test("a dialog is named by its title and Esc closes it", () => {
   const onOpenChange = vi.fn();
@@ -185,8 +185,18 @@ test("an error is an alert, the region has no Alt+T in its name, and Alt+T moves
   expect(document.activeElement).toBe(before);
 });
 
+/** Where the toast holding `text` sits, e.g. "bottom center". */
+const placeOf = async (text: string) => {
+  const list = (await screen.findByText(text)).closest(
+    "[data-sonner-toaster]",
+  ) as HTMLElement;
+  return `${list.dataset.yPosition} ${list.dataset.xPosition}`;
+};
+
 test("a failed Finish's toast sits bottom centre, clear of Finish, with its action under the sentence (A11Y-02)", async () => {
   render(<Toaster />);
+  placeToasts("bottom-center");
+  onTestFinished(() => placeToasts());
   act(() => {
     notify.error("That focus is no longer offered.", {
       label: "Open the app anyway",
@@ -194,15 +204,58 @@ test("a failed Finish's toast sits bottom centre, clear of Finish, with its acti
     });
   });
   // By its text: Sonner keeps an earlier test's error toast.
-  const toast = (
-    await screen.findByText("That focus is no longer offered.")
-  ).closest("[data-sonner-toast]") as HTMLElement;
-  const list = toast.closest("[data-sonner-toaster]") as HTMLElement;
-  expect(list.dataset.xPosition).toBe("center");
-  expect(list.dataset.yPosition).toBe("bottom");
+  expect(await placeOf("That focus is no longer offered.")).toBe(
+    "bottom center",
+  );
+  const toast = screen
+    .getByText("That focus is no longer offered.")
+    .closest("[data-sonner-toast]") as HTMLElement;
   expect(toast.className).toContain("has-[[data-button]]:grid");
   const action = screen.getByRole("button", { name: "Open the app anyway" });
   expect(action.className).toContain("col-start-2");
+});
+
+test("toasts open where the check-in placed them and keep that place, and success can override it (CHK-11)", async () => {
+  render(<Toaster />);
+  onTestFinished(() => placeToasts());
+  placeToasts("bottom-center");
+  act(() => {
+    notify.success("t02 centre success");
+    notify.info("t02 centre info");
+    notify.warning("t02 centre warning");
+    notify.error("t02 centre error");
+    notify.success("t02 done", { position: "bottom-right" });
+  });
+  placeToasts();
+  act(() => {
+    notify.success("t02 right again");
+  });
+  for (const kind of ["success", "info", "warning", "error"])
+    expect(await placeOf(`t02 centre ${kind}`)).toBe("bottom center");
+  expect(await placeOf("t02 done")).toBe("bottom right");
+  expect(await placeOf("t02 right again")).toBe("bottom right");
+});
+
+test("arriving on the check-in closes the toasts still open bottom right, an error included (CHK-11)", async () => {
+  render(<Toaster />);
+  onTestFinished(() => placeToasts());
+  act(() => {
+    notify.error("t02 left open before the check-in");
+    notify.success("t02 saved before the check-in");
+  });
+  await screen.findByText("t02 left open before the check-in");
+  act(() => placeToasts("bottom-center"));
+  act(() => {
+    notify.error("t02 opened on the check-in");
+  });
+  await waitFor(() => {
+    expect(screen.queryByText("t02 left open before the check-in")).toBeNull();
+    expect(screen.queryByText("t02 saved before the check-in")).toBeNull();
+  });
+  // Leaving the check-in closes nothing.
+  act(() => placeToasts());
+  await new Promise((r) => setTimeout(r, 450));
+  expect(screen.getByText("t02 opened on the check-in")).toBeTruthy();
 });
 
 test("a toast with an action stays until it's closed, so it can't close under the keyboard (A11Y-03)", async () => {
@@ -211,8 +264,7 @@ test("a toast with an action stays until it's closed, so it can't close under th
     render(<Toaster />);
     act(() => {
       notify.success("Backup saved", {
-        label: "Open folder",
-        onClick: () => {},
+        action: { label: "Open folder", onClick: () => {} },
       });
     });
     await act(async () => {

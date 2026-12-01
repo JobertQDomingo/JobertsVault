@@ -21,7 +21,7 @@ import { Loading, Skeleton } from "@/components/Loading";
 import { useQuickAdd } from "@/components/QuickAddProvider";
 import { TopBar } from "@/components/TopBar";
 import { Button } from "@/components/ui/button";
-import { notify } from "@/components/ui/toast";
+import { notify, placeToasts } from "@/components/ui/toast";
 import { useAccounts } from "@/hooks/useAccounts";
 import { useCategories } from "@/hooks/useCategories";
 import { useCheckin, useCompleteCheckin } from "@/hooks/useCheckin";
@@ -89,6 +89,7 @@ export function CheckinScreen() {
   const paydays = (useDueOccurrences().data ?? []).filter((o) => o.isPayday);
   // Held here, not in the flow, so a failed reload and its Retry don't forget it (UI_FLOWS §11).
   const [paidHere, setPaidHere] = useState<number[]>([]);
+  useCheckinToasts();
   const data = checkin.data;
   const failed = [categories, accounts, loans, settings].filter(
     (q) => q.isError,
@@ -158,6 +159,17 @@ function Frame({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
+/**
+ * Every toast opened while the check-in, or its error page, is on screen, a form's over it included,
+ * sits between Back and Finish, so none covers Finish (CHK-11).
+ */
+function useCheckinToasts() {
+  useEffect(() => {
+    placeToasts("bottom-center");
+    return () => placeToasts();
+  }, []);
+}
+
 /** Past a check-in that can't load or draw, for this session only (CHK-10, ADR 0016). */
 function OpenAnyway() {
   const guard = useOutletContext<Partial<GuardContext>>();
@@ -175,6 +187,7 @@ function OpenAnyway() {
  * guard's context still reaches it. Nothing is logged: there's no frontend log command (ADR 0016).
  */
 export function CheckinError() {
+  useCheckinToasts();
   return (
     <Frame title="Check-in">
       <EmptyState
@@ -276,10 +289,12 @@ function Flow({
     // None at once, before the refresh, and the guard moves on to where Finish goes (F17).
     guard.leaveTo?.(off ? `/accounts/${off.accountId}` : "/");
     client.setQueryData(queryKeys.checkin, null);
+    // Bottom right, as it shows on the screen Finish goes to (CHK-11).
     notify.success(
       off
         ? "Check-in done. Check this account against your real balance."
         : "Check-in done",
+      { position: "bottom-right" },
     );
   });
   const last = step === "focus";

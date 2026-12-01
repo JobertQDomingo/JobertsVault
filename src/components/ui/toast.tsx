@@ -2,6 +2,24 @@ import { CircleAlert, CircleCheck, TriangleAlert } from "lucide-react";
 import { Toaster as Sonner, toast } from "sonner";
 
 type Action = { label: string; onClick: () => void };
+type Position = "bottom-right" | "bottom-center";
+
+// Where new toasts open. The check-in sets bottom centre while it's on screen, so no toast covers
+// Finish (CHK-11). Each toast keeps the place it opened in. Always a real value: Sonner stacks only
+// toasts whose `position` is equal, so an unset one would overlap a stamped bottom-right one.
+let place: Position = "bottom-right";
+
+/**
+ * Called by the check-in on mount, and with nothing (bottom right) on unmount. Arriving at bottom
+ * centre closes every toast still open bottom right, an error included, so none covers Next or
+ * Finish (the owner, CHK-11).
+ */
+export function placeToasts(position: Position = "bottom-right") {
+  place = position;
+  if (position === "bottom-center")
+    for (const t of toast.getToasts())
+      if ("position" in t && t.position !== position) toast.dismiss(t.id);
+}
 
 /** Rendered once. Toasts are Level 2 glass at the bottom right and close after 4 s (DESIGN_SYSTEM §9.1). */
 export function Toaster() {
@@ -44,27 +62,35 @@ export function Toaster() {
 export const notify = {
   /**
    * With an `action` (e.g. Open folder), it stays until closed, so it can't close while a keyboard
-   * user is on its button (A11Y-03).
+   * user is on its button (A11Y-03). A `position` overrides the current place, for a toast shown
+   * just before its screen goes, such as Finish's "Check-in done" (CHK-11).
    */
-  success: (message: string, action?: Action) =>
-    toast.success(
-      message,
-      action && { action, duration: Infinity, closeButton: true },
-    ),
+  success: (
+    message: string,
+    { action, position }: { action?: Action; position?: Position } = {},
+  ) =>
+    toast.success(message, {
+      position: position ?? place,
+      ...(action && { action, duration: Infinity, closeButton: true }),
+    }),
   /** No icon, one line per `\n`, and 8 s, as a note can run to several lines. */
   info: (message: string) =>
-    toast(message, { duration: 8_000, className: "whitespace-pre-line" }),
+    toast(message, {
+      duration: 8_000,
+      className: "whitespace-pre-line",
+      position: place,
+    }),
   /** Something to know about a save that went ahead, such as a card spending level (CC-11). */
-  warning: (message: string) => toast.warning(message, { duration: 8_000 }),
-  // Errors stay until closed, so they can't be missed, and are read out at once. Only a failed
-  // Finish offers a way on (ADR 0014): bottom centre, between the check-in's Back and Finish, so it
-  // never covers Finish (A11Y-02).
+  warning: (message: string) =>
+    toast.warning(message, { duration: 8_000, position: place }),
+  // Errors stay until closed, so they can't be missed, and are read out at once. An action is a way
+  // on, such as a failed Finish's Open the app anyway (ADR 0014).
   error: (message: string, action?: Action) =>
     toast.error(<span role="alert">{message}</span>, {
       duration: Infinity,
       closeButton: true,
       action,
-      ...(action && { position: "bottom-center" as const }),
+      position: place,
     }),
   /** Closes a toast by the id `error` returned; none does nothing. */
   dismiss: (id: string | number | undefined) =>
