@@ -45,6 +45,7 @@ import { cn } from "@/lib/utils";
 import {
   DROP_REASONS,
   focusText,
+  focusUnit,
   nextMoveText,
   STAT_LABELS,
 } from "@/lib/vault";
@@ -813,7 +814,7 @@ export function focusStep(ctx: Ctx): Step {
               ? `That's what you spent the ${unit} before`
               : o.kind === "spending_cap"
                 ? (o.spent ?? 0) > 0
-                  ? `${money(ctx, o.spent ?? 0)} spent this ${unit} so far, then your Safe to spend, ${money(ctx, o.basis ?? 0)} a day`
+                  ? `${money(ctx, o.spent ?? 0)} spent this ${focusUnit(o)} so far, then your Safe to spend, ${money(ctx, o.basis ?? 0)} a day`
                   : `Your Safe to spend, ${money(ctx, o.basis ?? 0)} a day`
                 : HELPS[o.kind];
           return (
