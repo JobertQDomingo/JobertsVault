@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | Approved v1.2 |
 | **Style** | **Glassmorphism 2.0**: frosted glass panels floating over a soft colored light (the "aurora") |
-| **Last updated** | 2026-11-23 |
+| **Last updated** | 2026-12-01 |
 | **Related docs** | [PRD.md](PRD.md), [UI_FLOWS.md](UI_FLOWS.md), [ARCHITECTURE.md](ARCHITECTURE.md) |
 | **Built with** | Tailwind CSS 4 + shadcn/ui (Radix), lucide-react icons, Sora font (bundled) |
 
@@ -186,7 +186,7 @@ Categories store a palette key, not a hex code (DATA_MODEL §3.2), so they switc
 
 - The aurora is one component, `<AuroraBackground>`, rendered once behind the app shell.
 - **Dark mode** is the `.dark` class on `<html>`. `lib/theme.ts` sets it from the `prefers-color-scheme` media query, and changes it while the app is open. **From Phase 1**, that follows the Windows setting.
-- **The theme switch** (SET-5, Phase 5) is in Settings → Appearance: System, Light or Dark, stored as `theme`. Rust gives the window that theme (`set_theme`), and WebView2 reports it as `prefers-color-scheme`, so the CSS and `lib/theme.ts` are unchanged and the title bar matches. System hands the window back to Windows, so it follows a change made while the app is open. Rust applies it at startup before the page loads, after every save and after a restore, so the first paint already has the right theme (measured 2026-11-17: `main.tsx` ran before the first paint in every launch). Nothing in the frontend stores or works out the theme, and there's no `next-themes`.
+- **The theme switch** (SET-5, Phase 5) is in Settings → Appearance: System, Light or Dark, stored as `theme`. Rust gives the window that theme (`set_theme`), and WebView2 reports it as `prefers-color-scheme`, so the CSS and `lib/theme.ts` are unchanged. It themed the Windows title bar too, until Phase 6 removed it (WIN-1). System hands the window back to Windows, so it follows a change made while the app is open. Rust applies it at startup before the page loads, after every save and after a restore, so the first paint already has the right theme (measured 2026-11-17: `main.tsx` ran before the first paint in every launch). Nothing in the frontend stores or works out the theme, and there's no `next-themes`.
 
 ### 3.6 Contrast on the other surfaces
 
@@ -250,10 +250,10 @@ The tables above are text on a panel. Text also sits on these surfaces, measured
 
 | Element | Size |
 |---|---|
-| Window | **Fixed 1440 × 900**: not resizable or maximizable (minimize and close only), centered on the main monitor. If the monitor's usable area is too small (for example, display scaling above 100%), it opens at 1280 × 800 instead, showing the same layout zoomed to 88.9%. Every size below is for 1440 × 900. |
+| Window | **Fixed 1440 × 900**: not resizable or maximizable (minimize and close only), centered on the main monitor. From Phase 6 it has no Windows title bar, and its minimize and close are `WindowControls` in the top bar (§9.2, WIN-1). If the monitor's usable area is too small (for example, display scaling above 100%), it opens at 1280 × 800 instead, showing the same layout zoomed to 88.9%. Every size below is for 1440 × 900. |
 | Gaps | Every panel floats with a **12 px gap**, including from the window edge |
 | Sidebar | A glass panel, 228 px wide, full height |
-| Top bar | A glass panel holding the page title and the **+ Add** button |
+| Top bar | A glass panel holding the page title, the **+ Add** button and, from Phase 6, `WindowControls`. Its empty space and title move the window (WIN-2) |
 | Period bar | Its own small glass toolbar under the top bar |
 | Content column | 1176 px wide (1440 − 228 − 3 × 12 px gaps). The top bar stays in place, and the content below it scrolls inside the window. |
 | Card padding | 18 px (lists) or 20 px (stat cards) |
@@ -285,6 +285,7 @@ The tables above are text on a panel. Text also sits on these surfaces, measured
 | A focus (the dashboard, the Level screen) | `target` |
 | A level reached, a focus kept, a condition met | `check` |
 | A focus missed | `x` |
+| Minimize / Close the window (top bar, Phase 6) | `minus` / `x` |
 | A condition not met yet (the Level screen's checklist) | `circle` |
 | A level not reached yet | `lock` |
 | A stat or level up / down since the last check-in | `▲` / `▼`, as text, like the percent change (§7) |
@@ -297,7 +298,7 @@ A bank-vault door drawn in bold white lines on a rounded indigo tile, with the a
 
 | File | Use |
 |---|---|
-| `assets/brand/logo.svg` | Master app icon: the tile plus the door. Used in the sidebar (30 px), the title bar (16 px), the taskbar and the installer. |
+| `assets/brand/logo.svg` | Master app icon: the tile plus the door. Used in the sidebar (30 px), the taskbar, Alt+Tab and the installer. Until Phase 6 it was also in the Windows title bar (16 px). |
 | `assets/brand/app-icon-1024.png` | 1024 × 1024 PNG with transparent corners. Run `npm run tauri icon assets/brand/app-icon-1024.png` to generate every Windows icon size. |
 | `assets/brand/logo-mark-white.svg` | The door alone in white, for dark or colored backgrounds |
 | `assets/brand/logo-mark-indigo.svg` | The door alone in indigo `#3730A3`, for light backgrounds |
@@ -405,6 +406,7 @@ Built on shadcn/ui and restyled with the glass tokens. App-specific components l
 | **`LevelBadge`** (Phase 5) | A 40 px pointy-top hexagon with 3 px rounded corners, solid `--primary` with the level number in `--primary-foreground`, `h2` size and weight. Level 0 is a `--wash` hexagon with the number in `--muted-foreground`. Beside it, 12 px away, "Level 4 · In the black" in `h2` ("Level 0" alone at level 0). The **level chip** in the sidebar, at the right of the app name, is its 26 px version, with the number in `small` text, weight 600, inside a 34 px ring 2 px wide: the ring's track is `--hairline`, and its `--primary` arc, from the top and clockwise, is the share of the next level's conditions that are met. It shows the number alone, with no "Lv" (the owner, 2026-11-19: "Lv 4" doesn't fit beside the app name). Its label for screen readers says both: "Level 4, 1 of 2 conditions met for level 5". It's the only link to the Level screen (UI_FLOWS §1), so it's always shown: while the status loads or fails, it's the level 0 hexagon with "—" and an empty ring, labelled "Vault level". On `/level` it sits in a 34 px circle of the sidebar's current-screen tint (`--primary` at 14% with its 22% inset edge). Its tooltip is "Vault level". |
 | **`LevelPath`** (Phase 5) | Ten 20 px nodes in a row, 64 px apart from center to center, joined by a 2 px line, numbered below in `small` text. Reached: solid `--primary` with a 12 px `check` in `--primary-foreground`. Current: the same, with a 3 px ring at 25%, like a focused field, and its number in `--foreground`, weight 600. Not reached: `--wash` with a 12 px `lock` in `--muted-foreground`, and the track's `--hairline` edge. The line is `--primary` up to the current node and `--wash` after it. Each node's tooltip has the level's name and conditions, and the nodes can be reached with the keyboard. |
 | **`FocusRows`** (Phase 5) | One row per active focus, the month's first, flat inside its panel and divided by `--hairline`: a 16 px `target` icon in `--primary`, the sentence, the progress so far in `--muted-foreground`, and for a cap a `ProgressBar` with the budget thresholds under its sentence, across the row, with its % after it. A card level, a loan payment or logging has no bar. On the dashboard the rows sit at the top of the Safe to spend card, which links them to `/level`; the Level screen and the check-in show the same rows. It was planned as `FocusStrip`, a slim Level 1 panel of its own, but the dashboard is already past the blur budget (§11, UI_FLOWS §11 item 88). |
+| **`WindowControls`** (Phase 6) | The window's **Minimize** and **Close** at the right end of the top bar, 8 px after + Add and 4 px apart (WIN-1). Each is a `ghost` `sm` button, 32 px square, with a 16 px `minus` or `x` icon in `--muted-foreground`. Minimize's hover is the usual `--wash`. Close's hover and press are solid `--danger` with the icon in `--danger-foreground`, as Windows' close turns red. Tooltips and labels: "Minimize" and "Close". They're the top bar's last two Tab stops, and a dialog's overlay covers them. They never start a drag. Screens without a top bar don't have them (WIN-2). |
 | **Focus offer card** (Phase 5) | A flat `--wash` card in the check-in's last step, 12 px radius, the cards one under the other 12 px apart: the sentence in `body` weight 600 and what it's based on in `small` text. Each has a 20 px circle in its top-right corner, 12 px in, empty with a `--muted-foreground` border (7:1, where `--field-edge` would be 1.4:1: the circle is what says a card isn't picked). Selected: a 2 px `--primary` border (2 px transparent otherwise, so nothing moves), and the circle filled `--primary` with a 12 px `check` in `--primary-foreground`, like a selected radio, never by tint alone. The cards form one radio group, and the focused card has the usual focus ring. |
 
 ---
@@ -478,3 +480,4 @@ Glass costs graphics power, so these rules keep the app smooth:
 | 2026-11-23 | The dashboard's banners share one Level 1 panel as flat tinted rows, so every banner showing at once blurs once: the dashboard's most is 10 blurred surfaces instead of 14 (the performance pass, the owner chose this over recording 14 as an exception) (§9.1, §11) |
 | 2026-11-23 | The level chip replaces the sidebar's Level item, so the `hexagon` sidebar icon is gone. The chip is always shown, with a level 0 placeholder while the status loads or fails, and gets the current-screen tint on `/level` (the owner, §9.2, UI_FLOWS item 101) |
 | 2026-11-23 | Reviewing the docs for `v1.0.0`: §6 lists only the icons the app shows (the owner). The app never drew an Income or Expense arrow or a Payday icon, since an amount carries its sign as well as its color (§7), so those rows and the previews' stat card icons are gone. `banknote` is the card's Pay bill button, and the card's due-date banner uses `credit-card`, not `calendar-clock` |
+| 2026-12-01 | Phase 6: no Windows title bar. `WindowControls` puts minimize and close in the top bar, with Close turning `--danger` on hover; the drag areas are the top bar's empty space, the sidebar's logo and name, and the aurora ([ADR 0015](decisions/0015-borderless-window.md)) |
