@@ -321,7 +321,7 @@ This section is in Phase 2 (see §11), except BAK-5, which is in the MVP because
 | ID | Requirement | Priority |
 |---|---|---|
 | WIN-1 | **No Windows title bar.** The app draws its own **Minimize** and **Close** buttons at the right end of the top bar, after + Add, on every screen that has a top bar, the check-in included. Close does what the Windows close button did. While a dialog is open, its overlay covers them like the rest of the app. The window keeps the Windows 11 shadow and rounded corners, and the taskbar and Alt+Tab still show "Jobert's Vault" with the logo. | P6 |
-| WIN-2 | **Moving the window:** dragging the top bar's empty space or title, the sidebar's logo and name, or any aurora showing around the panels moves the window. A button, link or field never starts a drag, and double-clicking never maximizes. The first-launch setup form, the "couldn't start" screen and the "Updating…" screen have no window buttons: they're moved by the aurora around their panel, closed with Alt+F4 and minimized with Win+↓. | P6 |
+| WIN-2 | **Moving the window:** dragging the top bar's empty space or title, the sidebar's logo and name, or the aurora around the sidebar and top bar (the window's edges and the gaps between those two panels) moves the window. The aurora between cards inside a screen doesn't, so its scrollbar keeps scrolling. A button, link or field never starts a drag, and double-clicking never maximizes. The first-launch setup form, the "couldn't start" screen and the "Updating…" screen have no window buttons: they're closed with Alt+F4 and minimized with Win+↓, and the last two are moved by the aurora around their panel. | P6 |
 
 ---
 
@@ -506,8 +506,9 @@ None at the moment. All earlier questions have been answered and are recorded in
 | 2026-11-23 | The level chip (LVL-5) replaces the sidebar's Level item, which opened the same screen, and Windows installer polish is dropped from Phase 5: the installer already has its icon, product name, publisher and version, and the owner is its only user (the owner, UI_FLOWS item 101) |
 | 2026-12-01 | Phase 6 drops the Windows title bar (WIN-1). Minimize and close move to the right end of the top bar, after + Add, with no extra strip across the window (the owner, [ADR 0015](decisions/0015-borderless-window.md)) |
 | 2026-12-01 | The setup form, the "couldn't start" screen and the "Updating…" screen get no window buttons: Alt+F4, Win+↓ and dragging the aurora (the owner, WIN-2) |
+| 2026-12-01 | Only the aurora around the sidebar and top bar moves the window, not the gaps between cards inside a screen: those belong to the scrolling area, whose scrollbar would drag the window too. For the same reason the setup form, which scrolls, has no drag area (the owner, after the builder check, WIN-2) |
 | 2026-12-01 | The window buttons sit under a dialog's overlay like the rest of the app, so a stray click can't close a half-typed form (the owner, WIN-1) |
-| 2026-12-01 | The content stays 1440 × 900, so the window is about 32 px shorter on screen and no layout changes (the owner, ADR 0015) |
+| 2026-12-01 | The content stays 1440 × 900, so the window is about 39 px shorter on screen and no layout changes (the owner, ADR 0015) |
 | 2026-12-01 | Phase 6 is the borderless window alone. The Backlog waits for a later cycle (the owner) |
 
 ---

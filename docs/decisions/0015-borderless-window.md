@@ -14,9 +14,9 @@ The window has had the standard Windows title bar since Phase 0: the icon, "Jobe
 
 - **No Windows title bar:** `"decorations": false` in `tauri.conf.json`. Tauri keeps Windows 11's shadow and rounded corners for an undecorated window (`shadow` is on by default), so it still reads as a window.
 - **The app's own Minimize and Close** sit at the right end of the top bar, after + Add, on every screen with a top bar, the check-in included. There's no extra strip across the window. A dialog's overlay covers them like the rest of the app.
-- **Moving the window:** the top bar's empty space and title, the sidebar's logo and name, and any aurora showing around the panels are drag areas (`data-tauri-drag-region`). Nothing clickable starts a drag. Double-clicking does nothing, because the window isn't resizable (Tauri's double-click only maximizes a resizable window).
-- **Screens without a top bar** (the setup form, the "couldn't start" screen and the "Updating…" screen) get no window buttons. They're moved by the aurora, closed with Alt+F4 and minimized with Win+↓, which Windows still gives an undecorated window.
-- **The size is unchanged:** the content stays 1440 × 900, so the window is about 32 px shorter on screen. The fallback check still compares the window's measured outer size with the monitor's usable area, so it now falls back later.
+- **Moving the window:** the top bar's empty space and title, the sidebar's logo and name, and the aurora around those two panels are drag areas (`data-tauri-drag-region`). The aurora between cards inside a screen isn't: it belongs to the scrolling area, whose scrollbar would drag the window too. Nothing clickable starts a drag. Double-clicking does nothing, because the window isn't resizable (Tauri's double-click only maximizes a resizable window).
+- **Screens without a top bar** (the setup form, the "couldn't start" screen and the "Updating…" screen) get no window buttons. They're closed with Alt+F4 and minimized with Win+↓, and the two that don't scroll are moved by the aurora around their panel.
+- **The size is unchanged:** the content stays 1440 × 900, so the window loses the title bar's and borders' height and width on screen (about 39 × 16 px at 100%). The fallback check still compares the window's measured outer size with the monitor's usable area, so it now falls back later.
 - **The frontend gets three more window permissions:** `core:window:allow-minimize`, `core:window:allow-close` and `core:window:allow-start-dragging`, and nothing else.
 
 ## Alternatives considered
