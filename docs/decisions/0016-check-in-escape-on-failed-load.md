@@ -18,7 +18,7 @@ A Rust panic was considered too. The release build sets `panic = "abort"`, so a 
 ## Decision
 
 - **A failed load offers "Open the app anyway".** The check-in's error state shows **Retry** and **Open the app anyway** together.
-- **A crash while drawing shows an error page.** `/check-in` gets a route `errorElement`. It shows the top bar (titled "Check-in", with its window buttons) and one panel saying the check-in couldn't be shown, with **Reload** (reloads the window) and **Open the app anyway**.
+- **A crash while drawing shows an error page.** `/check-in` gets a route `errorElement`. It shows the top bar (titled "Check-in" with the logo, as the check-in's is, and its window buttons) and one panel saying "The check-in couldn't be shown.", with **Reload** (reloads the window) and **Open the app anyway**. It doesn't say the details are in the error log, since a render error isn't logged.
 - **Both lift the guard exactly as a failed Finish does** (ADR 0014): for this session only, held in memory and never stored, so the next start, or a reload, brings a due check-in back. Nothing is saved.
 
 This amends ADR 0014's rule, which now reads: **only a finished check-in, or a failed attempt to load, draw or save one, may clear the redirect, and the last three only until the next start.** The rest of ADR 0012 and ADR 0014 stands.
@@ -35,4 +35,5 @@ This amends ADR 0014's rule, which now reads: **only a finished check-in, or a f
 
 - **Good:** no failure of the check-in itself can stand between the owner and their data or their backups.
 - **Trade-off:** there are now three ways past a due check-in. Each shows only after something has failed, so it can't become a habit.
-- **Rule:** frontend tests check that the escape appears on a failed load and on the error page, that it doesn't appear while everything loads, and that a reload brings the check-in back.
+- **Accepted gaps:** a crash in the top bar itself, or in a dialog opened over the check-in (quick-add, the pay forms, `?`), isn't caught by this page, since the page reuses the top bar and the dialogs sit above the guard. Both fall back to React Router's default error page; a reload brings the app back.
+- **Rule:** frontend tests check that the escape appears on a failed load and on the error page, that it doesn't appear while everything loads, and that remounting `Root` (as a reload does) brings the check-in back.
