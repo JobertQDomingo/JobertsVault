@@ -4,13 +4,21 @@ import { Toaster as Sonner, toast } from "sonner";
 type Action = { label: string; onClick: () => void };
 type Position = "bottom-right" | "bottom-center";
 
-// Where new toasts open; none is the Toaster's bottom right. The check-in sets bottom centre while
-// it's on screen, so no toast covers Finish (CHK-11). Each toast keeps the place it opened in.
-let place: Position | undefined;
+// Where new toasts open. The check-in sets bottom centre while it's on screen, so no toast covers
+// Finish (CHK-11). Each toast keeps the place it opened in. Always a real value: Sonner stacks only
+// toasts whose `position` is equal, so an unset one would overlap a stamped bottom-right one.
+let place: Position = "bottom-right";
 
-/** Called by the check-in on mount, and with nothing on unmount (CHK-11). */
-export function placeToasts(position?: Position) {
+/**
+ * Called by the check-in on mount, and with nothing (bottom right) on unmount. Arriving at bottom
+ * centre closes every toast still open bottom right, an error included, so none covers Next or
+ * Finish (the owner, CHK-11).
+ */
+export function placeToasts(position: Position = "bottom-right") {
   place = position;
+  if (position === "bottom-center")
+    for (const t of toast.getToasts())
+      if ("position" in t && t.position !== position) toast.dismiss(t.id);
 }
 
 /** Rendered once. Toasts are Level 2 glass at the bottom right and close after 4 s (DESIGN_SYSTEM §9.1). */

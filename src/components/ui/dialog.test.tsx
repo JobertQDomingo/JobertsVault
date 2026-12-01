@@ -218,12 +218,6 @@ test("a failed Finish's toast sits bottom centre, clear of Finish, with its acti
 test("toasts open where the check-in placed them and keep that place, and success can override it (CHK-11)", async () => {
   render(<Toaster />);
   onTestFinished(() => placeToasts());
-  act(() => {
-    notify.error("t02 right, with an action", {
-      label: "Retry",
-      onClick: () => {},
-    });
-  });
   placeToasts("bottom-center");
   act(() => {
     notify.success("t02 centre success");
@@ -236,11 +230,32 @@ test("toasts open where the check-in placed them and keep that place, and succes
   act(() => {
     notify.success("t02 right again");
   });
-  expect(await placeOf("t02 right, with an action")).toBe("bottom right");
   for (const kind of ["success", "info", "warning", "error"])
     expect(await placeOf(`t02 centre ${kind}`)).toBe("bottom center");
   expect(await placeOf("t02 done")).toBe("bottom right");
   expect(await placeOf("t02 right again")).toBe("bottom right");
+});
+
+test("arriving on the check-in closes the toasts still open bottom right, an error included (CHK-11)", async () => {
+  render(<Toaster />);
+  onTestFinished(() => placeToasts());
+  act(() => {
+    notify.error("t02 left open before the check-in");
+    notify.success("t02 saved before the check-in");
+  });
+  await screen.findByText("t02 left open before the check-in");
+  act(() => placeToasts("bottom-center"));
+  act(() => {
+    notify.error("t02 opened on the check-in");
+  });
+  await waitFor(() => {
+    expect(screen.queryByText("t02 left open before the check-in")).toBeNull();
+    expect(screen.queryByText("t02 saved before the check-in")).toBeNull();
+  });
+  // Leaving the check-in closes nothing.
+  act(() => placeToasts());
+  await new Promise((r) => setTimeout(r, 450));
+  expect(screen.getByText("t02 opened on the check-in")).toBeTruthy();
 });
 
 test("a toast with an action stays until it's closed, so it can't close under the keyboard (A11Y-03)", async () => {

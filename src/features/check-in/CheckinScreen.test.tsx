@@ -642,10 +642,19 @@ test("a step that throws while drawing shows the error page with Reload and Open
   expect(button("Close")).toBeTruthy();
   expect(button(/Reload/)).toBeTruthy();
   expect(path(router)).toBe("/check-in");
+  // A form opened over it with Ctrl+N toasts bottom centre too (CHK-11).
+  act(() => {
+    notify.success("t02 saved over the error page");
+  });
+  expect(await placeOf("t02 saved over the error page")).toBe("bottom center");
   expect(anyway()).toHaveLength(1);
   fireEvent.click(anyway()[0]);
   await waitFor(() => expect(path(router)).toBe("/"));
   await screen.findByRole("navigation");
+  act(() => {
+    notify.success("t02 saved after the error page");
+  });
+  expect(await placeOf("t02 saved after the error page")).toBe("bottom right");
 });
 
 test("holding Enter moves one step, not through them all", async () => {
