@@ -98,7 +98,7 @@ The user can move to the previous or next period with ◀ ▶ buttons and jump b
 
 ## 7. Functional requirements
 
-Priority: **P1** is in the MVP (Phase 1), **P2** is in Phase 2 (reports), **P3** is in Phase 3 (planning), **P4** is in Phase 4 (loans and forecast), **P5** is in Phase 5 (check-in and polish), and **P6** is in Phase 6 (borderless window).
+Priority: **P1** is in the MVP (Phase 1), **P2** is in Phase 2 (reports), **P3** is in Phase 3 (planning), **P4** is in Phase 4 (loans and forecast), **P5** is in Phase 5 (check-in and polish), **P6** is in Phase 6 (borderless window), and **P7** is in Phase 7 (backlog fixes).
 
 ### 7.1 Accounts
 
@@ -294,7 +294,7 @@ This section is in Phase 2 (see §11), except BAK-5, which is in the MVP because
 | ID | Requirement | Priority |
 |---|---|---|
 | CHK-1 | **When it's due:** a weekly check-in covers the last completed week and is due from the first day of the new week. A monthly one covers the last completed month (by the month start day) and is due from the first day of the new month. When both are due they merge into one check-in that shows the month and settles both. If the app wasn't opened for several periods, only the newest completed one is reviewed. A period is reviewed only when at least one transaction is dated on or before its last day, so a new database gets no check-in. | P5 |
-| CHK-2 | **Required:** while a check-in is due, it takes over the whole window. It has no close button, Esc does nothing, and it can't be postponed. **+ Add** and Ctrl+N still work on top of it, so it never blocks logging a transaction (TXN-5), and its figures update after a save. Nothing is saved until **Finish**, so closing the app shows it again at the next start. It also appears when the date changes while the app is open: on the next window focus, or at midnight. If Finish fails to save, the error offers **Open the app anyway** for that session only, so a check-in that can't be saved never locks the app (ADR 0014). | P5 |
+| CHK-2 | **Required:** while a check-in is due, it takes over the whole window. It has no close button, Esc does nothing, and it can't be postponed. **+ Add** and Ctrl+N still work on top of it, so it never blocks logging a transaction (TXN-5), and its figures update after a save. Nothing is saved until **Finish**, so closing the app shows it again at the next start. It also appears when the date changes while the app is open: on the next window focus, or at midnight. If Finish fails to save, the error offers **Open the app anyway** for that session only, so a check-in that can't be saved never locks the app (ADR 0014). From Phase 7, a check-in that can't load or draw offers the same (CHK-10). | P5 |
 | CHK-3 | **Steps:** one screen each, with **Next** and **Back** and a step indicator: Start, Money in and out (income, expense and net against the period before, the 3 largest categories, each budget kept or broken), Card (cycle spending against its levels, amount owed, due date, % of the limit used), Loans and bills (payments made, anything overdue, loans left, the debt-free date and whether it moved, then the coming paydays, bills, Safe to spend and any pay window that runs short), Goals, Stats and level, and Pick a focus. Each step opens with one sentence that sums it up. The Goals step shows in a monthly check-in when there's at least one active goal, and in a weekly one only when a goal's date moved by itself (GOL-7) or a goal is Behind. | P5 |
 | CHK-4 | **Balance check:** a monthly check-in has a step listing every active account, and any archived one whose balance isn't 0, with its balance (the amount owed for a card). Each needs an answer, **Matches** or **Doesn't match**. A mismatch can be fixed on the spot with + Add. If one still doesn't match at Finish, the app opens that account's details. The answers aren't stored. | P5 |
 | CHK-5 | **Your year:** the first check-in finished in January has an extra step for the calendar year that just ended: income, expense and net against the year before, the largest categories, the loans paid off, and the level at the start and the end of the year. It's first due in January 2027. | P5 |
@@ -302,6 +302,8 @@ This section is in Phase 2 (see §11), except BAK-5, which is in the MVP because
 | CHK-7 | **Focus:** the last step offers up to 3 targets worked out from the user's data, and the user must pick one to finish; nothing is preselected. The kinds are a category cap ("Keep Dining Out under ₱1,500.00 this week"), a spending cap for the week from Safe to spend, staying under a card spending level, paying a loan payment on time, and logging on enough days. Every offer can still be kept on the day it's offered, however late in the period the check-in is finished. A weekly check-in sets a focus for the current week, and a monthly or merged one for the current month. Once a focus has ended, the Start step of the next check-in says whether it was kept, and that result is stored. | P5 |
 | CHK-8 | **Focus on the dashboard:** while a focus is active, the dashboard shows it with its progress. Saving an expense that takes a category cap or spending cap to 80% of its target, or past it, shows a warning toast. It never blocks the save or asks to confirm. | P5 |
 | CHK-9 | **Act from the check-in:** the Card step has **Pay bill**, and the Loans and bills step has **Pay** on a due or overdue loan payment and **Record now** on a due or early payday. They open the existing forms over the check-in. | P5 |
+| CHK-10 | **Never locked behind a failure:** when a list the check-in needs (categories, accounts, loans or settings) fails to load, its error shows **Open the app anyway** beside **Retry**. When the check-in screen fails while drawing, an error page with the top bar shows **Reload** and **Open the app anyway**. Like a failed Finish (CHK-2), it lets the user past the check-in for that session only, and nothing is saved ([ADR 0016](decisions/0016-check-in-escape-on-failed-load.md)). | P7 |
+| CHK-11 | **Toasts clear of Finish:** while the check-in is on screen, every toast opens at the bottom centre, between Back and Finish, so none covers Finish. On every other screen toasts open at the bottom right. | P7 |
 
 ### 7.18 Vault level
 
@@ -390,6 +392,7 @@ This section is in Phase 2 (see §11), except BAK-5, which is in the MVP because
 | **4: Loans & forecast** | Loans with payment reminders and the Debt-free screen, payday rules and payslips with deductions, Safe to spend and the Forecast screen, smart goal target dates, and credit card spending levels |
 | **5: Check-in & polish** | The weekly and monthly check-in with a focus, the Vault level (stats, levels and the Level screen), the theme switch, the Reduce transparency switch, the `?` list of keyboard shortcuts, and accessibility and performance passes |
 | **6: Borderless window** | No Windows title bar: the app's own minimize and close in the top bar, and the window moved by its top bar, sidebar header and aurora |
+| **7: Backlog fixes** | A check-in that can't load or draw no longer locks the app, toasts on the check-in clear of Finish, clearer check-in and focus wording, and design previews that match the app |
 
 ## 12. How we'll measure success
 
@@ -511,6 +514,13 @@ None at the moment. All earlier questions have been answered and are recorded in
 | 2026-12-01 | The content stays 1440 × 900, so the window is 30 px shorter on screen (measured at 100%, ARCHITECTURE §11) and no layout changes (the owner, ADR 0015) |
 | 2026-12-01 | Reviewing the docs against the shipped window: the aurora along the window's right and bottom edges beside a screen's content doesn't move it, since the scrolling area spans those 12 px so the cards' shadows aren't cut off, and its scrollbar sits there. WIN-2 now names the edges that do (UI_FLOWS §11 item 103) |
 | 2026-12-01 | Phase 6 is the borderless window alone. The Backlog waits for a later cycle (the owner) |
+| 2026-12-01 | Phase 7 takes the whole Backlog and ships as `v1.1.1`, a patch, since every change is a fix (the owner) |
+| 2026-12-01 | A check-in whose lists fail to load offers **Open the app anyway** beside Retry at once, not only after a Retry fails, and a crash while drawing it shows an error page with **Reload** and **Open the app anyway**. Both lift the guard for that session only, as a failed Finish does (the owner, CHK-10, [ADR 0016](decisions/0016-check-in-escape-on-failed-load.md)) |
+| 2026-12-01 | A Rust panic gets no handling: the release build aborts on a panic, which closes the app on any screen, so it isn't a check-in lock-out, and only an update could fix it (the owner, ADR 0016) |
+| 2026-12-01 | While the check-in is on screen, every toast opens bottom centre, not only a failed Finish's: a form's error over the check-in stays until closed, and a "Saved" or a warning covered Finish for 4–8 s (the owner, CHK-11) |
+| 2026-12-01 | Error toasts keep `role="alert"` unless Windows Narrator reads them twice inside Sonner's polite region. The owner tries it while building CHK-11, and only a doubled reading drops the role (the owner) |
+| 2026-12-01 | Check-in and focus wording (UI_FLOWS §11 item 106): paying a due payment from Loans and bills says "You paid what's due.", the spending-cap offer says "spent this week so far", and a card-level focus names its week or month, not "this cycle", with "highest cycle ₱X" as its progress, since it's graded on the highest cycle with a day in that week or month (the owner, CHK-3, CHK-7, CHK-8) |
+| 2026-12-01 | The `docs/design/` previews get one pass measured against the running app. Where they differ, the app is right unless it breaks a DESIGN_SYSTEM rule, which goes to the owner (the owner) |
 
 ---
 
