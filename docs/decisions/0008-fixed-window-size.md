@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Accepted |
+| **Status** | Accepted, amended by [0015](0015-borderless-window.md) |
 | **Date** | 2026-10-26 |
 | **Related** | PRD §8 (Window), DESIGN_SYSTEM §5, UI_FLOWS §1, ARCHITECTURE §11 |
 

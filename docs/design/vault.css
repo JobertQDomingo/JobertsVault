@@ -362,6 +362,13 @@ svg.lucide { width: 16px; height: 16px; flex: none; }
 .v-side hr { border: 0; border-top: 1px solid var(--hairline); margin: 8px 4px; width: auto; }
 .v-main { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .v-top { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px 12px 20px; border-radius: 16px; gap: 12px; }
+/* Phase 6 (WIN-1): the window's own minimize and close end the top bar, 8 px after + Add. */
+.v-top > .v-btn { margin-left: auto; }
+.v-win { display: flex; gap: 4px; margin-left: -4px; }
+.v-win > span { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; color: var(--muted-foreground); }
+.v-win > span:hover { background: var(--wash); }
+.v-win > span.close:hover { background: var(--danger); color: var(--danger-foreground); }
+.v-win svg { width: 16px; height: 16px; stroke-width: 1.75; }
 .v-top h1 { font-size: 24px; line-height: 32px; margin: 0; font-weight: 700; letter-spacing: -0.02em; }
 .v-content { display: grid; gap: 12px; align-content: start; }
 .cols { display: grid; gap: 12px; }

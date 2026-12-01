@@ -4,7 +4,7 @@
 |---|---|
 | **App name** | Jobert's Vault |
 | **Status** | Approved v1.3 |
-| **Last updated** | 2026-11-23 |
+| **Last updated** | 2026-12-01 |
 | **Platform** | Windows desktop app built with Tauri 2: React + TypeScript frontend, Rust backend, SQLite database |
 
 ---
@@ -98,7 +98,7 @@ The user can move to the previous or next period with ◀ ▶ buttons and jump b
 
 ## 7. Functional requirements
 
-Priority: **P1** is in the MVP (Phase 1), **P2** is in Phase 2 (reports), **P3** is in Phase 3 (planning), **P4** is in Phase 4 (loans and forecast), and **P5** is in Phase 5 (check-in and polish).
+Priority: **P1** is in the MVP (Phase 1), **P2** is in Phase 2 (reports), **P3** is in Phase 3 (planning), **P4** is in Phase 4 (loans and forecast), **P5** is in Phase 5 (check-in and polish), and **P6** is in Phase 6 (borderless window).
 
 ### 7.1 Accounts
 
@@ -316,6 +316,13 @@ This section is in Phase 2 (see §11), except BAK-5, which is in the MVP because
 | LVL-7 | **Streaks:** the number of weekly check-ins in a row finished within 2 days of coming due, and the number of focuses kept in a row. | P5 |
 | LVL-8 | The Level screen shows the last 8 graded focuses as kept or missed, and a small trend line for each stat once there are 3 or more check-ins. | P5 |
 
+### 7.19 Window
+
+| ID | Requirement | Priority |
+|---|---|---|
+| WIN-1 | **No Windows title bar.** The app draws its own **Minimize** and **Close** buttons at the right end of the top bar, after + Add, on every screen that has a top bar, the check-in included. Close does what the Windows close button did. While a dialog is open, its overlay covers them like the rest of the app. The window keeps the Windows 11 shadow and rounded corners, and the taskbar and Alt+Tab still show "Jobert's Vault" with the logo. | P6 |
+| WIN-2 | **Moving the window:** dragging the top bar's empty space or title, the sidebar's logo and name, or the aurora around the sidebar and top bar (the window's edges and the gaps between those two panels) moves the window. The aurora between cards inside a screen doesn't, so its scrollbar keeps scrolling. A button, link or field never starts a drag, and double-clicking never maximizes. The first-launch setup form, the "couldn't start" screen and the "Updating…" screen have no window buttons: they're closed with Alt+F4 and minimized with Win+↓, and the last two are moved by the aurora around their panel. | P6 |
+
 ---
 
 ## 8. Non-functional requirements
@@ -328,7 +335,7 @@ This section is in Phase 2 (see §11), except BAK-5, which is in the MVP because
 | **Architecture** | All business logic (balances, period totals, comparisons, recurring rules) and all database access live in the **Rust backend**. The React frontend only displays data and calls backend commands. It never runs SQL itself. |
 | **Storage location** | The database is stored in the user's app data folder, at a path based on the app's identifier (e.g. `%APPDATA%\com.jobertsvault.app\`). |
 | **Platform** | Windows 10 and 11, 64-bit. Distributed as an `.exe` installer on GitHub Releases. Installed copies then update themselves (§7.13). |
-| **Window** | A **fixed 1440 × 900** window that can't be resized or maximized (minimize and close only). It opens centered on the main monitor. It's sized for the owner's 1920 × 1080 and 2560 × 1080 monitors at 100% display scaling. If the monitor's usable area is too small (for example, if display scaling is raised), it opens at 1280 × 800 instead, showing the same layout zoomed to 88.9%. |
+| **Window** | A **fixed 1440 × 900** window that can't be resized or maximized, with minimize and close only. From Phase 6 it has no Windows title bar: those two buttons are the app's own, in the top bar (WIN-1). It opens centered on the main monitor. It's sized for the owner's 1920 × 1080 and 2560 × 1080 monitors at 100% display scaling. If the monitor's usable area is too small (for example, if display scaling is raised), it opens at 1280 × 800 instead, showing the same layout zoomed to 88.9%. |
 | **Usability** | Every main action works from the keyboard. Amounts use thousands separators, and negative or expense values are clearly distinguished by more than color alone. |
 | **Reliability** | Recurring transactions and backups resume correctly after the app is closed for any length of time. |
 
@@ -382,6 +389,7 @@ This section is in Phase 2 (see §11), except BAK-5, which is in the MVP because
 | **3: Planning** | Recurring transactions, budgets, savings goals, card due-date reminder, future-dated transactions |
 | **4: Loans & forecast** | Loans with payment reminders and the Debt-free screen, payday rules and payslips with deductions, Safe to spend and the Forecast screen, smart goal target dates, and credit card spending levels |
 | **5: Check-in & polish** | The weekly and monthly check-in with a focus, the Vault level (stats, levels and the Level screen), the theme switch, the Reduce transparency switch, the `?` list of keyboard shortcuts, and accessibility and performance passes |
+| **6: Borderless window** | No Windows title bar: the app's own minimize and close in the top bar, and the window moved by its top bar, sidebar header and aurora |
 
 ## 12. How we'll measure success
 
@@ -496,6 +504,12 @@ None at the moment. All earlier questions have been answered and are recorded in
 | 2026-11-21 | HMO joins the PAY-3 deduction categories, added by migration 0006 to a database without one, as Phase 4 added its own; one the user already made is kept as it is (DATA_MODEL §7, UI_FLOWS §11 item 97) |
 | 2026-11-21 | `?` opens the keyboard shortcuts on every screen past the first-launch setup form, the check-in included, over it like quick-add (the owner, 2026-11-19). The shortcut review added no `Ctrl+` number for the screens built since Phase 2 (UI_FLOWS §10, §11 item 98) |
 | 2026-11-23 | The level chip (LVL-5) replaces the sidebar's Level item, which opened the same screen, and Windows installer polish is dropped from Phase 5: the installer already has its icon, product name, publisher and version, and the owner is its only user (the owner, UI_FLOWS item 101) |
+| 2026-12-01 | Phase 6 drops the Windows title bar (WIN-1). Minimize and close move to the right end of the top bar, after + Add, with no extra strip across the window (the owner, [ADR 0015](decisions/0015-borderless-window.md)) |
+| 2026-12-01 | The setup form, the "couldn't start" screen and the "Updating…" screen get no window buttons: Alt+F4, Win+↓ and dragging the aurora (the owner, WIN-2) |
+| 2026-12-01 | Only the aurora around the sidebar and top bar moves the window, not the gaps between cards inside a screen: those belong to the scrolling area, whose scrollbar would drag the window too. For the same reason the setup form, which scrolls, has no drag area (the owner, after the builder check, WIN-2) |
+| 2026-12-01 | The window buttons sit under a dialog's overlay like the rest of the app, so a stray click can't close a half-typed form (the owner, WIN-1) |
+| 2026-12-01 | The content stays 1440 × 900, so the window is about 39 px shorter on screen and no layout changes (the owner, ADR 0015) |
+| 2026-12-01 | Phase 6 is the borderless window alone. The Backlog waits for a later cycle (the owner) |
 
 ---
 

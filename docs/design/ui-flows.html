@@ -87,7 +87,7 @@ svg.chart .grid-l { stroke: var(--hairline); stroke-width: 1; }
       <a href="#shortcuts">Shortcuts</a><a href="#questions">Open questions</a>
     </nav>
     <div class="controls">
-      <label class="switch" for="show-later"><input type="checkbox" id="show-later"> Show Phase 2–5 additions</label>
+      <label class="switch" for="show-later"><input type="checkbox" id="show-later"> Show Phase 2–6 additions</label>
       <label class="switch" for="reduce-transparency"><input type="checkbox" id="reduce-transparency"> Transparency off</label>
       <label class="switch" for="actual-size"><input type="checkbox" id="actual-size"> Actual size</label>
       <div class="seg-ctl" role="group" aria-label="Preview theme">
@@ -101,13 +101,13 @@ svg.chart .grid-l { stroke: var(--hairline); stroke-width: 1; }
   <!-- 1–2. Shell + Dashboard -->
   <section class="s" id="dashboard">
     <h2><span class="sec-no">§1–2</span> App shell and dashboard <span class="phase p1">Phase 1</span></h2>
-    <p class="sec-intro">The window is a fixed 1440 × 900. Everything floats as glass over the aurora with 12 px gaps: the sidebar, the top bar, the period bar and the cards. The sidebar lists the screens, with Settings at the bottom, and the current screen gets a soft indigo tint. The top bar always has <b>+ Add</b> (<span class="kbd">Ctrl</span> <span class="kbd">N</span>). Turn on <b>Show Phase 2–5 additions</b> in the bar above to see what later phases add, outlined with dashes, such as the Phase 5 focus rows at the top of Safe to spend and the level chip beside the app name. Screens from later phases stay hidden in the sidebar until they're built.</p>
+    <p class="sec-intro">The window is a fixed 1440 × 900. Everything floats as glass over the aurora with 12 px gaps: the sidebar, the top bar, the period bar and the cards. The sidebar lists the screens, with Settings at the bottom, and the current screen gets a soft indigo tint. The top bar always has <b>+ Add</b> (<span class="kbd">Ctrl</span> <span class="kbd">N</span>). Turn on <b>Show Phase 2–6 additions</b> in the bar above to see what later phases add, outlined with dashes, such as the Phase 5 focus rows at the top of Safe to spend and the level chip beside the app name, and the Phase 6 window buttons at the end of the top bar. Screens from later phases stay hidden in the sidebar until they're built.</p>
     <div class="frame-fit" data-fit>
       <div class="preview shot">
         <div class="v-shell">
           <aside class="v-side" data-active="dashboard"></aside>
           <div class="v-main">
-            <div class="v-top"><h1>Dashboard</h1><button class="v-btn primary" type="button"><i data-lucide="plus"></i>Add<span class="kbd-in">Ctrl+N</span></button></div>
+            <div class="v-top"><h1>Dashboard</h1><button class="v-btn primary" type="button"><i data-lucide="plus"></i>Add<span class="kbd-in">Ctrl+N</span></button><span class="v-win later" title="Minimize and Close (Phase 6)"><span><i data-lucide="minus"></i></span><span class="close"><i data-lucide="x"></i></span></span></div>
             <div class="v-content">
               <div class="v-period">
                 <div class="v-seg"><span>Day</span><span>Week</span><span class="on">Month</span><span>Year</span><span>Custom</span></div>
@@ -205,7 +205,7 @@ svg.chart .grid-l { stroke: var(--hairline); stroke-width: 1; }
         <div class="v-shell" style="min-height:0">
           <aside class="v-side" data-active="transactions"></aside>
           <div class="v-main">
-            <div class="v-top"><h1>Transactions</h1><button class="v-btn primary" type="button"><i data-lucide="plus"></i>Add<span class="kbd-in">Ctrl+N</span></button></div>
+            <div class="v-top"><h1>Transactions</h1><button class="v-btn primary" type="button"><i data-lucide="plus"></i>Add<span class="kbd-in">Ctrl+N</span></button><span class="v-win later" title="Minimize and Close (Phase 6)"><span><i data-lucide="minus"></i></span><span class="close"><i data-lucide="x"></i></span></span></div>
             <div class="v-content">
               <div class="v-period">
                 <div class="v-seg"><span>Day</span><span>Week</span><span class="on">Month</span><span>Year</span><span>Custom</span></div>
@@ -732,7 +732,7 @@ svg.chart .grid-l { stroke: var(--hairline); stroke-width: 1; }
     <div class="frame-fit" data-fit>
       <div class="preview shot">
         <div class="ci">
-          <div class="v-top"><span class="ttl"><img src="../../assets/brand/logo.svg" width="30" height="30" alt=""><h1>Monthly check-in · October 2026</h1></span><button class="v-btn primary" type="button"><i data-lucide="plus"></i>Add<span class="kbd-in">Ctrl+N</span></button></div>
+          <div class="v-top"><span class="ttl"><img src="../../assets/brand/logo.svg" width="30" height="30" alt=""><h1>Monthly check-in · October 2026</h1></span><button class="v-btn primary" type="button"><i data-lucide="plus"></i>Add<span class="kbd-in">Ctrl+N</span></button><span class="v-win later" title="Minimize and Close (Phase 6)"><span><i data-lucide="minus"></i></span><span class="close"><i data-lucide="x"></i></span></span></div>
           <div class="v-card ci-panel">
             <div class="v-steps" data-step="3" data-of="8" data-name="Card"></div>
             <h2 class="say">You're under your soft level this cycle.</h2>
@@ -755,7 +755,7 @@ svg.chart .grid-l { stroke: var(--hairline); stroke-width: 1; }
     <div class="frame-fit" data-fit>
       <div class="preview shot">
         <div class="ci">
-          <div class="v-top"><span class="ttl"><img src="../../assets/brand/logo.svg" width="30" height="30" alt=""><h1>Monthly check-in · October 2026</h1></span><button class="v-btn primary" type="button"><i data-lucide="plus"></i>Add<span class="kbd-in">Ctrl+N</span></button></div>
+          <div class="v-top"><span class="ttl"><img src="../../assets/brand/logo.svg" width="30" height="30" alt=""><h1>Monthly check-in · October 2026</h1></span><button class="v-btn primary" type="button"><i data-lucide="plus"></i>Add<span class="kbd-in">Ctrl+N</span></button><span class="v-win later" title="Minimize and Close (Phase 6)"><span><i data-lucide="minus"></i></span><span class="close"><i data-lucide="x"></i></span></span></div>
           <div class="v-card ci-panel">
             <div class="v-steps" data-step="6" data-of="8" data-name="Balance check"></div>
             <h2 class="say">Do these match your real accounts?</h2>
@@ -778,7 +778,7 @@ svg.chart .grid-l { stroke: var(--hairline); stroke-width: 1; }
     <div class="frame-fit" data-fit>
       <div class="preview shot">
         <div class="ci">
-          <div class="v-top"><span class="ttl"><img src="../../assets/brand/logo.svg" width="30" height="30" alt=""><h1>Monthly check-in · October 2026</h1></span><button class="v-btn primary" type="button"><i data-lucide="plus"></i>Add<span class="kbd-in">Ctrl+N</span></button></div>
+          <div class="v-top"><span class="ttl"><img src="../../assets/brand/logo.svg" width="30" height="30" alt=""><h1>Monthly check-in · October 2026</h1></span><button class="v-btn primary" type="button"><i data-lucide="plus"></i>Add<span class="kbd-in">Ctrl+N</span></button><span class="v-win later" title="Minimize and Close (Phase 6)"><span><i data-lucide="minus"></i></span><span class="close"><i data-lucide="x"></i></span></span></div>
           <div class="v-card ci-panel">
             <div class="v-steps" data-step="7" data-of="8" data-name="Stats and level"></div>
             <h2 class="say">You're still at level 7.</h2>
@@ -812,7 +812,7 @@ svg.chart .grid-l { stroke: var(--hairline); stroke-width: 1; }
     <div class="frame-fit" data-fit>
       <div class="preview shot">
         <div class="ci">
-          <div class="v-top"><span class="ttl"><img src="../../assets/brand/logo.svg" width="30" height="30" alt=""><h1>Monthly check-in · October 2026</h1></span><button class="v-btn primary" type="button"><i data-lucide="plus"></i>Add<span class="kbd-in">Ctrl+N</span></button></div>
+          <div class="v-top"><span class="ttl"><img src="../../assets/brand/logo.svg" width="30" height="30" alt=""><h1>Monthly check-in · October 2026</h1></span><button class="v-btn primary" type="button"><i data-lucide="plus"></i>Add<span class="kbd-in">Ctrl+N</span></button><span class="v-win later" title="Minimize and Close (Phase 6)"><span><i data-lucide="minus"></i></span><span class="close"><i data-lucide="x"></i></span></span></div>
           <div class="v-card ci-panel">
             <div class="v-steps" data-step="8" data-of="8" data-name="Pick a focus"></div>
             <h2 class="say">Pick one focus for this month.</h2>
@@ -834,7 +834,7 @@ svg.chart .grid-l { stroke: var(--hairline); stroke-width: 1; }
         <div class="v-shell">
           <aside class="v-side" data-active="level" data-all data-level="7,1,2"></aside>
           <div class="v-main">
-            <div class="v-top"><h1>Vault level</h1><button class="v-btn primary" type="button"><i data-lucide="plus"></i>Add<span class="kbd-in">Ctrl+N</span></button></div>
+            <div class="v-top"><h1>Vault level</h1><button class="v-btn primary" type="button"><i data-lucide="plus"></i>Add<span class="kbd-in">Ctrl+N</span></button><span class="v-win later" title="Minimize and Close (Phase 6)"><span><i data-lucide="minus"></i></span><span class="close"><i data-lucide="x"></i></span></span></div>
             <div class="v-content">
               <div class="v-card" style="padding:20px;display:grid;gap:16px">
                 <div class="lv-badge"><span class="lv-hex" data-level="7"></span><span class="nm">Level 7 · Two weeks ahead</span></div>
@@ -942,7 +942,7 @@ svg.chart .grid-l { stroke: var(--hairline); stroke-width: 1; }
       <li><b>Duplicate:</b> the copy uses today's date (TXN-2).</li>
       <li><b>Pay bill:</b> suggests the full amount owed, editable (CC-9).</li>
       <li><b>Window:</b> fixed 1440 × 900, not resizable or maximizable. It fits both monitors (1920 × 1080 and 2560 × 1080) at 100% scaling and falls back to 1280 × 800, with the same layout zoomed to 88.9%, if the screen is too small.</li>
-      <li><b>Logo:</b> C · Line Door, in the sidebar and the title bar.</li>
+      <li><b>Logo:</b> C · Line Door, in the sidebar, the taskbar and Alt+Tab. From Phase 6 there's no Windows title bar: minimize and close end the top bar.</li>
       <li><b>Loan banners (Phase 4):</b> one per loan, for its next unpaid payment, saying how many others are overdue.</li>
       <li><b>Safe to spend (Phase 4):</b> a card at the top of the dashboard's right column, always for today, and the lowest point over the next 12 months, never only "until the next payday".</li>
       <li><b>New loans (Phase 4):</b> saving one shows what it does to the debt-free date and Safe to spend first. The button to go ahead is destructive.</li>

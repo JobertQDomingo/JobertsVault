@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | Approved v1.3 |
 | **Style** | Glassmorphism 2.0 ([DESIGN_SYSTEM.md](DESIGN_SYSTEM.md)) |
-| **Last updated** | 2026-11-23 |
+| **Last updated** | 2026-12-01 |
 | **Related docs** | [PRD.md](PRD.md), [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md), [ARCHITECTURE.md](ARCHITECTURE.md) §5.4 (routes) |
 
 The sketches below are rough layouts, not pixel-perfect designs. Spacing, colors, glass levels and components come from DESIGN_SYSTEM.md. [design/ui-flows.html](design/ui-flows.html) shows every screen drawn in the real style, with consistent ₱ sample data. Open it in a browser.
@@ -16,7 +16,7 @@ The sketches below are rough layouts, not pixel-perfect designs. Spacing, colors
 ```
 ┌─ window: aurora background (soft colored light) ─────────────────────────────────────┐
 │ ╭──────────────────╮  ╭────────────────────────────────────────────────────────────╮ │
-│ │ ◆ Jobert's Vault⬢│  │ Dashboard                                  [+ Add  Ctrl+N] │ │
+│ │ ◆ Jobert's Vault⬢│  │ Dashboard                            [+ Add  Ctrl+N]  –  ✕ │ │
 │ │                  │  ╰────────────────────────────────────────────────────────────╯ │
 │ │ ▣ Dashboard      │  ╭─────────────────────────────────────────────────────╮        │
 │ │ ≡ Transactions   │  │ [Day│Week│Month│Year│Custom]  ◀ October 2026 ▶  Today │        │
@@ -35,10 +35,15 @@ The sketches below are rough layouts, not pixel-perfect designs. Spacing, colors
 
 - **Material:** every rounded box is a frosted glass panel (Level 1) floating **12 px** apart over the aurora. Dialogs, menus, the date picker and toasts are raised glass (Level 2). Text never sits straight on the aurora. See DESIGN_SYSTEM §2.
 - **Sidebar:** a glass panel with the app mark and name at the top, the screens in the middle and Settings at the bottom. The current screen gets a soft indigo tint. Items from later phases are **hidden** until their phase is built. From Phase 5, a **level chip** sits to the right of the app name: the level's number in a small hexagon, inside a ring that fills as the next level's conditions are met (LVL-5, DESIGN_SYSTEM §9.2). The chip is the only way to `/level` (the owner, 2026-11-23, item 101): there's no Level item in the list. It's always there, so the Level screen can always be reached. While the status loads or if it fails, the chip is a placeholder: the level 0 hexagon with "—" and an empty ring, still a link. On `/level` it gets the current screen's indigo tint, in a circle, and screen readers hear it's the current page. Its tooltip says "Vault level".
-- **Top bar:** a glass panel with the page title on the left. The **"+ Add" button** (Ctrl+N) is always on the right and opens quick-add on every screen.
+- **Top bar:** a glass panel with the page title on the left. The **"+ Add" button** (Ctrl+N) is always on the right and opens quick-add on every screen. From Phase 6, the window's own **Minimize** (`minus`) and **Close** (`x`) buttons sit after it, at the right end (WIN-1).
 - **Period bar:** on screens with a period, the period switcher is its own small glass toolbar under the top bar.
-- **Window:** a fixed **1440 × 900**. It can't be resized or maximized, so the title bar has minimize and close only. It opens centered on the main monitor. If 1440 × 900 doesn't fit, it opens at 1280 × 800 with the same layout zoomed to 88.9%. The sidebar and top bar stay in place, and the content below the top bar scrolls.
-- The window title is "Jobert's Vault", with the app logo.
+- **Window:** a fixed **1440 × 900** with no Windows title bar (from Phase 6, WIN-1, [ADR 0015](decisions/0015-borderless-window.md)). It can't be resized or maximized, so its only buttons are Minimize and Close, in the top bar. Windows 11 still gives it a shadow and rounded corners.
+  - **Moving it** (WIN-2): drag the top bar's empty space or title, the sidebar's logo and name (not the level chip), or the aurora around the sidebar and top bar: the window's edges and the gaps between those two panels. The aurora between cards inside a screen doesn't move it, since that's the scrolling area and its scrollbar must keep scrolling. A button, link or field never starts a drag, and double-clicking does nothing.
+  - **Which elements drag:** `data-tauri-drag-region="deep"` on the top bar's panel and on the sidebar's logo-and-name row, so their text drags too and their buttons and links don't (Tauri's drag stops at a clickable element). A bare `data-tauri-drag-region` (only a click on the element itself) on `AppShell`'s grid, the check-in screen's outer box, the "couldn't start" screen's `main` and the Updating screen's `main`. Never on `AppShell`'s `main` or the setup form's `main`, which scroll. The aurora itself takes no clicks (`pointer-events: none`).
+  - **Dialogs:** while one is open, its overlay covers the window buttons like everything else. Close the dialog first, or use Alt+F4 or Win+↓.
+  - **Screens without a top bar:** the first-launch setup form (F5), the "couldn't start" screen (App can't start in §9) and the Updating screen (§9) have no window buttons. Alt+F4 closes the window and Win+↓ minimizes it. The last two are moved by the aurora around their panel; the setup form scrolls, so it has no drag area. The moments that show nothing at all, while startup or the settings load, have none either.
+  - It opens centered on the main monitor. If 1440 × 900 doesn't fit, it opens at 1280 × 800 with the same layout zoomed to 88.9%. The sidebar and top bar stay in place, and the content below the top bar scrolls.
+- The window's name is "Jobert's Vault", shown with the app logo in the taskbar and Alt+Tab.
 
 ---
 
@@ -242,7 +247,7 @@ The dialog is raised glass (Level 2). The app behind it dims and blurs slightly.
 | **Categories** | Two lists (Income and Expense). Add, rename, change color (12 swatches) and icon (curated list), reorder, archive, unarchive, **merge**, delete if unused | CAT-2, CAT-4 |
 | **Payment methods** | Add, rename, reorder, archive, unarchive, delete if unused | TXN-7 |
 | **Backup** (Phase 2) | **Back up now** (BAK-1, F9). **Restore from backup…** (BAK-4). **Export to CSV**, with From and To dates, from the start of this month to today by default (BAK-6). The backup folder with **Change…**, and a switch for the daily automatic backup (SET-3). The date of the last backup, and the warning when it's more than 7 days old (BAK-7). | BAK-1 to BAK-4, BAK-6, BAK-7, SET-3 |
-| **Appearance** (Phase 5) | **Theme:** System, Light or Dark (`?tab=appearance`). It changes the whole window at once, title bar included. A **Reduce transparency** switch | SET-5, SET-8 |
+| **Appearance** (Phase 5) | **Theme:** System, Light or Dark (`?tab=appearance`). It changes the whole window at once. A **Reduce transparency** switch | SET-5, SET-8 |
 
 Changes to settings save **immediately**, with a "Saved" toast. There's no Save button.
 
@@ -636,7 +641,7 @@ While a check-in is due, `Ctrl+N` and `?` still work, each opening its dialog ov
 
 `?` opens this table in the **Keyboard shortcuts** dialog, with the two sentences above under it, without their references. The dialog and the key handlers read one list in the code (`src/lib/shortcuts.ts`), so they can't drift apart. While you're typing in a field, `?` types a question mark and opens nothing.
 
-**Skip to content:** the first Tab on any screen of the app shell shows a **Skip to content** link at the top left. Enter on it moves the focus past the sidebar's 11 stops and + Add to the screen, so the next Tab is the screen's first control. It's hidden until it has the focus, and the check-in has none, having no sidebar. When a dialog closes, the focus goes back to the button that opened it, if it's still there (a deleted row's Edit isn't) and not behind another open dialog.
+**Skip to content:** the first Tab on any screen of the app shell shows a **Skip to content** link at the top left. Enter on it moves the focus past the sidebar's 11 stops, + Add, Minimize and Close to the screen, so the next Tab is the screen's first control. It's hidden until it has the focus, and the check-in has none, having no sidebar. When a dialog closes, the focus goes back to the button that opened it, if it's still there (a deleted row's Edit isn't) and not behind another open dialog.
 
 ---
 
@@ -648,7 +653,7 @@ None at the moment. Answered on 2026-10-26:
 2. **Duplicate:** the copy uses **today's date** (TXN-2).
 3. **Pay bill:** suggests the **full amount owed**, and you can edit it (CC-9).
 4. **Window:** a fixed **1440 × 900** that can't be resized or maximized, instead of remembering its size. It fits both of the owner's monitors (1920 × 1080 and 2560 × 1080) at 100% scaling, and falls back to 1280 × 800 if the screen is too small.
-5. **Logo:** C · Line Door, shown in the sidebar and the title bar (DESIGN_SYSTEM §6.1).
+5. **Logo:** C · Line Door, shown in the sidebar and the title bar (DESIGN_SYSTEM §6.1). Item 102 removes the title bar.
 
 Answered on 2026-11-01:
 
@@ -799,3 +804,4 @@ Answered on 2026-11-20 (Phase 5, building the Level screen):
 99. **The accessibility pass** (2026-11-23, the owner, from T24's findings). The app shell has a Skip to content link (§10), a dialog gives the focus back to what opened it, a toast with an action stays until it's closed, and a failed Finish keeps the focus on Finish with its toast clear of it (§8.7). Sonner's own Alt+T, which jumped to the toasts, is off: it clashed with quick-add's Alt+T and isn't in §10.
 100. **The dashboard's banners share one panel** (2026-11-23, the owner, from T25's PERF-01). With every banner showing, five separate banner panels took the dashboard to 14 blurred surfaces, past DESIGN_SYSTEM §11's "about 12". One panel holding them as flat tinted rows keeps it at 10, whatever shows. Each banner keeps its tone, icon, text and button.
 101. **The level chip replaces the sidebar's Level item** (2026-11-23, the owner, LVL-5). This replaces item 68's sidebar item. Both opened `/level`, so the item is removed and the chip does all it did: it's always shown (a placeholder while the status loads or fails, so the Level screen never becomes unreachable), it gets the current screen's tint on `/level` with `aria-current="page"`, and its tooltip says "Vault level", which the item's label said. The sidebar has 11 stops instead of 12, so Skip to content skips 12 instead of 13 (§1, §10).
+102. **A borderless window** (2026-12-01, the owner, WIN-1, WIN-2, [ADR 0015](decisions/0015-borderless-window.md)). This replaces item 5's title bar. The Windows title bar is gone, and Minimize and Close are the last two buttons of the top bar, so Skip to content skips 14 stops. The logo is in the sidebar, the taskbar and Alt+Tab. Screens without a top bar have no window buttons: Alt+F4, Win+↓ and dragging the aurora. The content stays 1440 × 900.

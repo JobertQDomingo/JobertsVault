@@ -13,13 +13,14 @@ Short records of the big decisions behind Jobert's Vault: what was decided, why,
 | [0005](0005-balances-calculated-on-request.md) | Balances calculated when requested, never stored | Accepted | 2026-10-26 |
 | [0006](0006-credit-card-accounting.md) | Card purchases are expenses when made; bill payments are transfers | Accepted | 2026-10-26 |
 | [0007](0007-glassmorphism-2.md) | Visual style: Glassmorphism 2.0, with the aurora painted by the app | Accepted | 2026-10-26 |
-| [0008](0008-fixed-window-size.md) | A fixed 1440 × 900 window that can't be resized | Accepted | 2026-10-26 |
+| [0008](0008-fixed-window-size.md) | A fixed 1440 × 900 window that can't be resized | Accepted, amended by 0015 | 2026-10-26 |
 | [0009](0009-offline-only.md) | Offline only: no network access at all | Superseded by 0010 | 2026-10-26 |
 | [0010](0010-automatic-updates.md) | Automatic updates: the one exception to offline | Accepted | 2026-11-03 |
 | [0011](0011-loans-are-payment-schedules.md) | Loans are lists of scheduled payments, not accounts | Accepted | 2026-11-13 |
 | [0012](0012-required-check-in.md) | The check-in is required, and still never blocks a save | Accepted, amended by 0014 | 2026-11-17 |
 | [0013](0013-levels-are-milestones.md) | Levels are milestones worked out from the data, not points | Accepted | 2026-11-17 |
 | [0014](0014-check-in-escape-on-failed-finish.md) | A check-in that can't be saved doesn't lock the app | Accepted | 2026-11-19 |
+| [0015](0015-borderless-window.md) | A borderless window with the app's own minimize and close | Accepted | 2026-12-01 |
 
 ## When to write one
 
