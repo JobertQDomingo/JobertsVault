@@ -13,7 +13,7 @@
 
 A private Windows desktop app for tracking personal cashflow (income and expenses) and viewing it by **day, week, month, year or a custom range**. All data is entered by hand and stored locally on the user's computer. Financial data is never sent over the internet. The only network use is checking for and downloading app updates (§7.13).
 
-Besides cashflow, the app tracks balances across several accounts (including one credit card), budgets, recurring transactions and savings goals. Local backups, restore and CSV export came in Phase 2 (`v0.2.0`). Phase 4 (`v0.4.0`) adds loans with payment reminders, payslips with their deductions, and **Safe to spend**: what the user can spend until the next payday after every bill coming in the next 12 months. Phase 5 (`v1.0.0`) adds the **check-in**, a weekly and monthly review the app requires, and the **Vault level**: stats and levels worked out from the user's real money data.
+Besides cashflow, the app tracks balances across several accounts (including one credit card), budgets, recurring transactions and savings goals. Local backups, restore and CSV export came in Phase 2 (`v0.2.0`). Phase 4 (`v0.4.0`) adds loans with payment reminders, payslips with their deductions, and **Safe to spend**: what the user can spend until the next payday after every bill coming in the next 12 months. Phase 5 (`v1.0.0`) adds the **check-in**, a weekly and monthly review the app requires, and the **Vault level**: stats and levels worked out from the user's real money data. Phase 6 (`v1.1.0`) removes the Windows title bar, so the app has its own minimize and close.
 
 ## 2. Goals
 
