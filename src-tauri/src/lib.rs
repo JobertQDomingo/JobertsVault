@@ -31,7 +31,8 @@ fn fit_window(window: &tauri::WebviewWindow) -> tauri::Result<()> {
     {
         work = tauri::PhysicalSize::new(w, h);
     }
-    // Created hidden at 1440 × 900, so its outer size is what that takes on this monitor.
+    // Created hidden at 1440 × 900 with no title bar (WIN-1), so its outer size is what that
+    // takes on this monitor.
     let outer = window.outer_size()?;
     let fit = domain::window::window_fit((outer.width, outer.height), (work.width, work.height));
     if fit != domain::window::FULL {
@@ -47,7 +48,7 @@ fn fit_window(window: &tauri::WebviewWindow) -> tauri::Result<()> {
 }
 
 /// Gives the window the `theme` setting's look (SET-5). WebView2 passes it on to
-/// `prefers-color-scheme`, which `lib/theme.ts` follows, and the title bar matches. `System`
+/// `prefers-color-scheme`, which `lib/theme.ts` follows (there's no title bar, WIN-1). `System`
 /// hands it back to Windows. Best effort: a failure is logged and the window keeps its look.
 pub(crate) fn apply_theme(app: &tauri::AppHandle, theme: services::settings::Theme) {
     use services::settings::Theme;

@@ -1,4 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
+import { closeWindow, minimizeWindow } from "@/api/window";
 import { QueryClientProvider } from "@tanstack/react-query";
 import {
   fireEvent,
@@ -14,11 +15,16 @@ import { queryKeys } from "@/lib/queryKeys";
 import { SHORTCUTS } from "@/lib/shortcuts";
 import { routes } from "@/routes";
 import { AppShell } from "./AppShell";
+import { notify } from "./ui/toast";
 import { QuickAddProvider, useQuickAdd } from "./QuickAddProvider";
 import { CHECKIN_STATUS } from "@/test/fixtures";
 import { renderRoute, SETTINGS } from "@/test/render";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
+vi.mock("@/api/window", () => ({
+  minimizeWindow: vi.fn(),
+  closeWindow: vi.fn(),
+}));
 
 let router: ReturnType<typeof createMemoryRouter>;
 
@@ -40,6 +46,8 @@ const title = () => screen.getByRole("heading", { level: 1 }).textContent;
 
 beforeEach(() => {
   vi.mocked(invoke).mockReset();
+  vi.mocked(minimizeWindow).mockReset().mockResolvedValue();
+  vi.mocked(closeWindow).mockReset().mockResolvedValue();
 });
 
 test("the sidebar lists the screens built so far and marks the current one", () => {
@@ -104,6 +112,49 @@ test("+ Add opens the Add transaction dialog, and Esc closes it", async () => {
   const dialog = await screen.findByRole("dialog", { name: "Add transaction" });
   fireEvent.keyDown(dialog, { key: "Escape" });
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+});
+
+test("The top bar has Minimize and Close after + Add, and they minimize and close the window", () => {
+  renderAt("/");
+  const bar = screen.getByRole("heading", { level: 1 }).parentElement!;
+  expect(bar.getAttribute("data-tauri-drag-region")).toBe("deep");
+  expect(
+    within(bar)
+      .getAllByRole("button")
+      .map((b) => b.getAttribute("aria-label")),
+  ).toEqual(["Add transaction", "Minimize", "Close"]);
+  fireEvent.click(within(bar).getByRole("button", { name: "Minimize" }));
+  expect(minimizeWindow).toHaveBeenCalledOnce();
+  expect(closeWindow).not.toHaveBeenCalled();
+  fireEvent.click(within(bar).getByRole("button", { name: "Close" }));
+  expect(closeWindow).toHaveBeenCalledOnce();
+});
+
+test("a refused window call says so instead of doing nothing", async () => {
+  const error = vi.spyOn(notify, "error");
+  renderAt("/");
+  vi.mocked(closeWindow).mockRejectedValue("not allowed");
+  fireEvent.click(screen.getByRole("button", { name: "Close" }));
+  await waitFor(() => expect(error).toHaveBeenCalledWith("not allowed"));
+});
+
+test("the scrolling area never moves the window, so its scrollbar scrolls (WIN-2)", () => {
+  renderAt("/");
+  const main = screen.getByRole("main");
+  expect(main.hasAttribute("data-tauri-drag-region")).toBe(false);
+  // The grid around it drags only on itself (bare, which React writes as "true"), never through `main`.
+  expect(
+    main.parentElement
+      ?.closest("[data-tauri-drag-region]")
+      ?.getAttribute("data-tauri-drag-region"),
+  ).toBe("true");
+  // The sidebar's logo row drags; its level chip is a link, which Tauri never drags.
+  expect(
+    screen
+      .getByText("Jobert's Vault")
+      .closest("[data-tauri-drag-region]")
+      ?.getAttribute("data-tauri-drag-region"),
+  ).toBe("deep");
 });
 
 test("an unknown path goes to the dashboard", async () => {

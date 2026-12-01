@@ -98,8 +98,12 @@ export function AppShell() {
     "Alt+Home": () => {},
   });
   return (
-    <div className="grid h-full grid-cols-[228px_minmax(0,1fr)] gap-3 p-3">
-      {/* First in the Tab order, shown only when focused: past the sidebar's 11 stops and + Add (A11Y-09).
+    // Its own 12 px around the sidebar and top bar moves the window; `main` never does, so its scrollbar scrolls (WIN-2).
+    <div
+      data-tauri-drag-region
+      className="grid h-full grid-cols-[228px_minmax(0,1fr)] gap-3 p-3"
+    >
+      {/* First in the Tab order, shown only when focused: past the sidebar's 11 stops, + Add, Minimize and Close (A11Y-09).
           Fixed, so it never takes a cell of the grid. */}
       <a
         href="#main"

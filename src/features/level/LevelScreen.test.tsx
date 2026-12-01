@@ -86,9 +86,10 @@ test("the level, its path, the next level's checklist and the move (LVL-3, LVL-4
   ).toBeTruthy();
   // Everything is for today, and nothing can be edited.
   expect(screen.queryByRole("group", { name: /period/i })).toBeNull();
-  expect(screen.getAllByRole("button").map((b) => b.textContent)).toEqual([
-    "AddCtrl+N",
-  ]);
+  // Only the top bar's + Add and the window's own buttons (WIN-1).
+  expect(
+    screen.getAllByRole("button").map((b) => b.getAttribute("aria-label")),
+  ).toEqual(["Add transaction", "Minimize", "Close"]);
 });
 
 test("a path node gives its level's name and conditions when it has the keyboard", async () => {
