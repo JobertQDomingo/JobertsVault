@@ -1,11 +1,20 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { Fragment, useEffect, useEffectEvent, useRef, useState } from "react";
+import { CircleAlert, RotateCw } from "lucide-react";
+import {
+  Fragment,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { useOutletContext, useSearchParams } from "react-router";
 import logo from "../../../assets/brand/logo.svg";
 import type { Checkin } from "@/bindings/Checkin";
 import type { Offer } from "@/bindings/Offer";
 import type { SettingsView } from "@/bindings/SettingsView";
 import type { GuardContext } from "@/components/AppShell";
+import { EmptyState } from "@/components/EmptyState";
 import { ErrorState } from "@/components/ErrorState";
 import { GlassPanel } from "@/components/GlassPanel";
 import { Loading, Skeleton } from "@/components/Loading";
@@ -91,6 +100,47 @@ export function CheckinScreen() {
     : "Check-in";
 
   return (
+    <Frame title={title}>
+      {failed.length ? (
+        <ErrorState
+          className="flex-1 content-center"
+          onRetry={() => failed.forEach((q) => q.refetch())}
+          pending={failed.some((q) => q.isFetching)}
+          more={<OpenAnyway />}
+        />
+      ) : data &&
+        categories.data &&
+        accounts.data &&
+        loans.data &&
+        settings.data ? (
+        <Flow
+          data={data}
+          refetch={() => void checkin.refetch()}
+          base={{
+            settings: settings.data,
+            categories: categories.data.categories,
+            accounts: accounts.data.accounts,
+            loans: loans.data.loans,
+            paydays,
+            paidHere,
+            onPay: (id) =>
+              setPaidHere((was) => (was.includes(id) ? was : [...was, id])),
+          }}
+        />
+      ) : (
+        <Loading className="grid gap-5">
+          <Skeleton className="h-4 w-64" />
+          <Skeleton className="h-8 w-[480px]" />
+          <Skeleton className="h-40" />
+        </Loading>
+      )}
+    </Frame>
+  );
+}
+
+/** The check-in's window: the top bar with the logo, then its one panel. */
+function Frame({ title, children }: { title: string; children: ReactNode }) {
+  return (
     // The aurora around its panels moves the window (WIN-2).
     <div data-tauri-drag-region className="flex h-full flex-col gap-3 p-3">
       <TopBar
@@ -102,40 +152,46 @@ export function CheckinScreen() {
         }
       />
       <GlassPanel className="mx-auto flex min-h-0 w-[880px] flex-1 flex-col gap-5 p-6">
-        {failed.length ? (
-          <ErrorState
-            className="flex-1 content-center"
-            onRetry={() => failed.forEach((q) => q.refetch())}
-            pending={failed.some((q) => q.isFetching)}
-          />
-        ) : data &&
-          categories.data &&
-          accounts.data &&
-          loans.data &&
-          settings.data ? (
-          <Flow
-            data={data}
-            refetch={() => void checkin.refetch()}
-            base={{
-              settings: settings.data,
-              categories: categories.data.categories,
-              accounts: accounts.data.accounts,
-              loans: loans.data.loans,
-              paydays,
-              paidHere,
-              onPay: (id) =>
-                setPaidHere((was) => (was.includes(id) ? was : [...was, id])),
-            }}
-          />
-        ) : (
-          <Loading className="grid gap-5">
-            <Skeleton className="h-4 w-64" />
-            <Skeleton className="h-8 w-[480px]" />
-            <Skeleton className="h-40" />
-          </Loading>
-        )}
+        {children}
       </GlassPanel>
     </div>
+  );
+}
+
+/** Past a check-in that can't load or draw, for this session only (CHK-10, ADR 0016). */
+function OpenAnyway() {
+  const guard = useOutletContext<Partial<GuardContext>>();
+  return (
+    guard.openAnyway && (
+      <Button variant="ghost" onClick={guard.openAnyway}>
+        Open the app anyway
+      </Button>
+    )
+  );
+}
+
+/**
+ * `/check-in`'s `errorElement`: a render error in the check-in. It sits in `Root`'s `Outlet`, so the
+ * guard's context still reaches it. Nothing is logged: there's no frontend log command (ADR 0016).
+ */
+export function CheckinError() {
+  return (
+    <Frame title="Check-in">
+      <EmptyState
+        icon={CircleAlert}
+        className="flex-1 content-center"
+        message="The check-in couldn't be shown."
+        action={
+          <div className="flex gap-2">
+            <Button onClick={() => window.location.reload()}>
+              <RotateCw />
+              Reload
+            </Button>
+            <OpenAnyway />
+          </div>
+        }
+      />
+    </Frame>
   );
 }
 

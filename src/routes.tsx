@@ -1,6 +1,6 @@
 import { createBrowserRouter, Navigate, type RouteObject } from "react-router";
 import { AppShell, Root } from "./components/AppShell";
-import { CheckinScreen } from "./features/check-in/CheckinScreen";
+import { CheckinError, CheckinScreen } from "./features/check-in/CheckinScreen";
 import { AccountDetailsScreen } from "./features/accounts/AccountDetailsScreen";
 import { AccountsScreen } from "./features/accounts/AccountsScreen";
 import { BudgetsScreen } from "./features/budgets/BudgetsScreen";
@@ -24,7 +24,12 @@ export const routes: RouteObject[] = [
     element: <Root />,
     children: [
       // A full-window route like /welcome, so quick-add opens over it as a plain dialog (CHK-2).
-      { path: "check-in", element: <CheckinScreen /> },
+      // A render error gets a page with a way out, so it never locks the app (CHK-10).
+      {
+        path: "check-in",
+        element: <CheckinScreen />,
+        errorElement: <CheckinError />,
+      },
       {
         element: <AppShell />,
         children: [

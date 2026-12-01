@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | Active |
 | **Last updated** | 2026-12-01 |
-| **Current focus** | **Phase 7 · Backlog fixes**: the check-in's way out when it can't load or draw (`/task T01`) |
+| **Current focus** | **Phase 7 · Backlog fixes**: toasts over the check-in open bottom centre (`/task T02`) |
 | **Related docs** | [PRD.md](docs/PRD.md) (requirements and IDs), [ARCHITECTURE.md](docs/ARCHITECTURE.md), [CLAUDE.md](CLAUDE.md) (definition of done) |
 
 This file is the progress tracker.
@@ -24,7 +24,7 @@ This file is the progress tracker.
 | **4 · Loans & forecast** | Never miss a loan payment, and know what's safe to spend | `v0.4.0` | All P4 requirements done, and the real loans and paydays are set up in the installed app | 17 / 17 |
 | **5 · Check-in & polish** | Review every week and month, level up for real, and be ready for daily use for years | `v1.0.0` | All P5 requirements done, and a real weekly and monthly check-in finished in the installed app | 29 / 29 |
 | **6 · Borderless window** | No Windows title bar: the app's own minimize and close, and drag areas to move the window | `v1.1.0` | All P6 requirements done, and the installed `v1.1.0` is borderless, moves and minimizes and closes from its own buttons | 3 / 3 |
-| **7 · Backlog fixes** | Never locked behind a failing check-in, toasts clear of Finish, clearer wording, and previews that match the app | `v1.1.1` | All P7 requirements done, and the installed `v1.1.1` updated itself with its data intact | 0 / 7 |
+| **7 · Backlog fixes** | Never locked behind a failing check-in, toasts clear of Finish, clearer wording, and previews that match the app | `v1.1.1` | All P7 requirements done, and the installed `v1.1.1` updated itself with its data intact | 1 / 7 |
 
 ---
 
@@ -262,7 +262,7 @@ The owner planned it on 2026-12-01 ([ADR 0015](docs/decisions/0015-borderless-wi
 
 The owner planned it on 2026-12-01 from the whole Backlog ([ADR 0016](docs/decisions/0016-check-in-escape-on-failed-load.md)). The rules are PRD §7.17 (CHK-10, CHK-11) and §14, UI_FLOWS §8.7 and §11 items 104–106, and DESIGN_SYSTEM §9.1. Nothing touches money, the database or a Rust command. A Rust panic is left out (ADR 0016).
 
-- [ ] The check-in's way out when it can't load or draw: **Open the app anyway** beside Retry on its error state, and a route error page on `/check-in` with the top bar, **Reload** and **Open the app anyway** [CHK-10]
+- [x] The check-in's way out when it can't load or draw: **Open the app anyway** beside Retry on its error state, and a route error page on `/check-in` with the top bar, **Reload** and **Open the app anyway** [CHK-10]
 - [ ] Toasts over the check-in open bottom centre, and a Windows Narrator check that an error toast is read once [CHK-11]
 - [ ] Check-in and focus wording: "You paid what's due.", "spent this week so far", and a card-level focus named by its week or month with "highest cycle" progress [CHK-3] [CHK-7] [CHK-8]
 - [ ] Match `docs/design/design-system.html` and `vault.css` to the shipped app, measured in the running dev app
