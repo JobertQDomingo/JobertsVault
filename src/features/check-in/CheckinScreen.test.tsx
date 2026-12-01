@@ -569,6 +569,59 @@ test("settings that fail to load show the error with Retry, not a skeleton forev
   expect(await screen.findByRole("button", { name: /Retry/ })).toBeTruthy();
 });
 
+/** The page's own Open the app anyway, not a failed Finish's toast left by an earlier test. */
+const anyway = () =>
+  screen
+    .queryAllByRole("button", { name: "Open the app anyway" })
+    .filter((b) => !b.closest("[data-sonner-toast]"));
+
+test("a list that fails to load offers Open the app anyway beside Retry, for this session only (CHK-10)", async () => {
+  // While everything loads, there's no way past it.
+  open(CHECKIN, { list_categories: () => new Promise(() => {}) });
+  expect(await screen.findByText("Weekly check-in · Nov 9–15")).toBeTruthy();
+  expect(anyway()).toHaveLength(0);
+  cleanup();
+
+  const { router } = open(CHECKIN, {
+    list_categories: () => {
+      throw { code: "database", message: "busy" };
+    },
+  });
+  const retry = await screen.findByRole("button", { name: /Retry/ });
+  expect(anyway()).toHaveLength(1);
+  expect(anyway()[0].previousElementSibling).toBe(retry);
+  fireEvent.click(anyway()[0]);
+  await waitFor(() => expect(path(router)).toBe("/"));
+  await screen.findByRole("navigation");
+
+  // A reload remounts Root, and the check-in is back.
+  cleanup();
+  const restart = renderRoute("/", { ...NAMES, get_checkin: CHECKIN });
+  await waitFor(() => expect(path(restart.router)).toBe("/check-in"));
+  expect(await screen.findByText(/^Step 1 of/)).toBeTruthy();
+});
+
+test("a step that throws while drawing shows the error page with Reload and Open the app anyway (CHK-10)", async () => {
+  // React and the router report the render error on the console.
+  const quiet = vi.spyOn(console, "error").mockImplementation(() => {});
+  const { router } = open({ ...CHECKIN, start: null } as unknown as Checkin);
+  expect(
+    await screen.findByText("The check-in couldn't be shown."),
+  ).toBeTruthy();
+  // The top bar, with its window buttons, stays.
+  expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
+    "Check-in",
+  );
+  expect(button("Close")).toBeTruthy();
+  expect(button(/Reload/)).toBeTruthy();
+  expect(path(router)).toBe("/check-in");
+  expect(anyway()).toHaveLength(1);
+  fireEvent.click(anyway()[0]);
+  await waitFor(() => expect(path(router)).toBe("/"));
+  await screen.findByRole("navigation");
+  quiet.mockRestore();
+});
+
 test("holding Enter moves one step, not through them all", async () => {
   open(CHECKIN);
   await screen.findByText(/^Step 1 of/);
