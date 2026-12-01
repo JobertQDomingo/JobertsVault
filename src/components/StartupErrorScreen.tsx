@@ -25,7 +25,8 @@ export function StartupErrorScreen({
     onError: (error) => notify.error(error.message),
   });
   return (
-    <main className="grid h-full place-items-center p-3">
+    // The aurora around the panel moves the window (WIN-2).
+    <main data-tauri-drag-region className="grid h-full place-items-center p-3">
       <GlassPanel className="grid w-[560px] max-w-full gap-4 p-8">
         <div className="flex items-center gap-3">
           <img src={logo} alt="" className="size-10" />

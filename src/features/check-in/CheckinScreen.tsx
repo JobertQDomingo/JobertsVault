@@ -91,7 +91,8 @@ export function CheckinScreen() {
     : "Check-in";
 
   return (
-    <div className="flex h-full flex-col gap-3 p-3">
+    // The aurora around its panels moves the window (WIN-2).
+    <div data-tauri-drag-region className="flex h-full flex-col gap-3 p-3">
       <TopBar
         title={
           <>

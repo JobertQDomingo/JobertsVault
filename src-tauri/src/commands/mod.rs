@@ -50,7 +50,15 @@ mod tests {
                 "$schema": "../gen/schemas/desktop-schema.json",
                 "identifier": "default",
                 "windows": ["main"],
-                "permissions": ["core:window:default", "dialog:allow-open", "dialog:allow-save"]
+                // The last three are the app's own window buttons and drag areas (WIN-1, WIN-2).
+                "permissions": [
+                    "core:window:default",
+                    "core:window:allow-minimize",
+                    "core:window:allow-close",
+                    "core:window:allow-start-dragging",
+                    "dialog:allow-open",
+                    "dialog:allow-save"
+                ]
             })
         );
     }

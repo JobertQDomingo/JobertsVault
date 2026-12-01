@@ -67,11 +67,13 @@ test("a due check-in takes over every route, with the period in its title (CHK-2
   await screen.findByText(/^Step 1 of/);
   expect(screen.getByText("Weekly check-in · Nov 9–15")).toBeTruthy();
   expect(path(router)).toBe("/check-in");
-  // No sidebar, and nothing that closes it.
+  // No sidebar, and nothing that closes it: the only Close is the window's own (WIN-1).
   expect(screen.queryByRole("navigation")).toBeNull();
   expect(
-    screen.queryByRole("button", { name: /close|later|skip/i }),
-  ).toBeNull();
+    screen
+      .queryAllByRole("button", { name: /close|later|skip/i })
+      .map((b) => b.getAttribute("aria-label")),
+  ).toEqual(["Close"]);
   expect(stepLine()).toBe("Step 1 of 6 · Start");
   expect(screen.queryByRole("button", { name: "Back" })).toBeNull();
 });

@@ -65,7 +65,11 @@ export function Sidebar() {
   const { data: status } = useVaultStatus();
   return (
     <GlassPanel className="flex flex-col px-2.5 py-3.5">
-      <div className="flex items-center gap-2.5 px-2 pt-1 pb-4 font-bold tracking-[-0.01em]">
+      {/* Moves the window, but the level chip's link still clicks (UI_FLOWS §1, WIN-2). */}
+      <div
+        data-tauri-drag-region="deep"
+        className="flex items-center gap-2.5 px-2 pt-1 pb-4 font-bold tracking-[-0.01em]"
+      >
         <img src={logo} alt="" className="size-[30px]" />
         Jobert's Vault
         <NavLink
