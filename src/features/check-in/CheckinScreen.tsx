@@ -21,7 +21,7 @@ import { Loading, Skeleton } from "@/components/Loading";
 import { useQuickAdd } from "@/components/QuickAddProvider";
 import { TopBar } from "@/components/TopBar";
 import { Button } from "@/components/ui/button";
-import { notify } from "@/components/ui/toast";
+import { notify, placeToasts } from "@/components/ui/toast";
 import { useAccounts } from "@/hooks/useAccounts";
 import { useCategories } from "@/hooks/useCategories";
 import { useCheckin, useCompleteCheckin } from "@/hooks/useCheckin";
@@ -89,6 +89,12 @@ export function CheckinScreen() {
   const paydays = (useDueOccurrences().data ?? []).filter((o) => o.isPayday);
   // Held here, not in the flow, so a failed reload and its Retry don't forget it (UI_FLOWS §11).
   const [paidHere, setPaidHere] = useState<number[]>([]);
+  // Every toast opened while it's on screen, a form's over it included, sits between Back and
+  // Finish, so none covers Finish (CHK-11).
+  useEffect(() => {
+    placeToasts("bottom-center");
+    return () => placeToasts();
+  }, []);
   const data = checkin.data;
   const failed = [categories, accounts, loans, settings].filter(
     (q) => q.isError,
@@ -276,10 +282,12 @@ function Flow({
     // None at once, before the refresh, and the guard moves on to where Finish goes (F17).
     guard.leaveTo?.(off ? `/accounts/${off.accountId}` : "/");
     client.setQueryData(queryKeys.checkin, null);
+    // Bottom right, as it shows on the screen Finish goes to (CHK-11).
     notify.success(
       off
         ? "Check-in done. Check this account against your real balance."
         : "Check-in done",
+      { position: "bottom-right" },
     );
   });
   const last = step === "focus";
