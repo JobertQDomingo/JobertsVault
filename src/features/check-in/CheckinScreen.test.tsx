@@ -364,7 +364,7 @@ test("a spending cap says what's already spent once there's some (CHK-7)", async
   expect(screen.getByText("Your Safe to spend, ₱560.00 a day")).toBeTruthy();
   expect(
     screen.getByText(
-      "₱1,300.00 spent so far, then your Safe to spend, ₱560.00 a day",
+      "₱1,300.00 spent this week so far, then your Safe to spend, ₱560.00 a day",
     ),
   ).toBeTruthy();
 });
@@ -779,6 +779,62 @@ test("Pay shows on each due or overdue payment, and one paid here stays as paid"
   expect(screen.getByText("1 loan payment paid, ₱1,000.00.")).toBeTruthy();
   expect(screen.getAllByRole("button", { name: /^Pay / })).toHaveLength(1);
   expect(stepLine()).toContain("Loans and bills");
+});
+
+test("paying a payment that wasn't overdue says \"You paid what's due.\" (CHK-3)", async () => {
+  const soon = {
+    ...BANK_DUE,
+    loanId: 1,
+    name: "E-wallet loan",
+    accountId: 3,
+    paymentId: 14,
+    dueDate: "2026-11-28",
+    days: 12,
+  };
+  let checkin: Checkin = {
+    ...CHECKIN,
+    loans: { ...CHECKIN.loans, loansDue: [soon] },
+  };
+  let loans = LOANS;
+  const { client } = open(() => checkin, {
+    ...FORMS,
+    list_categories: LOAN_CATEGORIES,
+    list_loans: () => loans,
+  });
+  await goTo("Loans and bills");
+  fireEvent.click(button("Pay E-wallet loan"));
+  const form = await screen.findByRole("dialog", {
+    name: /^Mark paid: E-wallet loan/,
+  });
+  // Closed here as a save closes it; the save itself is the backend's answer below.
+  fireEvent.click(within(form).getByRole("button", { name: "Cancel" }));
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+
+  const [ewallet, ...rest] = LOANS.loans;
+  loans = {
+    ...LOANS,
+    loans: [
+      {
+        ...ewallet,
+        payments: ewallet.payments.map((p) =>
+          p.id === 14
+            ? {
+                ...p,
+                status: "paid",
+                paidAmount: 100000,
+                paidOn: CHECKIN.today,
+              }
+            : p,
+        ),
+      },
+      ...rest,
+    ],
+  };
+  checkin = { ...CHECKIN, loans: { ...CHECKIN.loans, loansDue: [] } };
+  await act(() => client.invalidateQueries({ queryKey: ["ledger"] }));
+  await waitFor(() => expect(say()).toBe("You paid what's due."));
+  expect(screen.getByText("E-wallet loan: ₱1,000.00 paid today")).toBeTruthy();
+  expect(screen.getByText("1 loan payment paid, ₱1,000.00.")).toBeTruthy();
 });
 
 test("a payment Pay was cancelled for stays unpaid, with Pay", async () => {

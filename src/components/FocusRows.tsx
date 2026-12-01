@@ -14,7 +14,8 @@ function progress(f: ActiveFocus, money: FocusNames["money"]) {
     case "spending_cap":
       return `${money(actual)} so far`;
     case "card_level":
-      return `${money(actual)} this cycle`;
+      // The peak of any cycle with a day in the focus's week or month, as it's graded (§5.22).
+      return `highest cycle ${money(actual)}`;
     case "loan_on_time":
       return f.paidOn ? `paid ${formatShortDate(f.paidOn)}` : "not paid yet";
     case "logging":
@@ -45,8 +46,7 @@ export function FocusRows({
   return (
     <ul className="grid divide-y divide-hairline">
       {sorted.map((f) => {
-        // The card's sentence ends "this cycle", which its progress already says.
-        const text = focusText(f, names, level(f)).replace(/ this cycle$/, "");
+        const text = focusText(f, names, level(f));
         return (
           <li
             key={`${f.kind}-${f.start}-${f.end}`}

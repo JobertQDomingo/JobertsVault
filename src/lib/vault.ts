@@ -299,8 +299,8 @@ export function focusText(
     case "card_level": {
       const card = names.cards > 1 ? `${names.account(f.accountId)}'s` : "your";
       return level
-        ? `Stay under ${card} ${money(target)} ${level} level this cycle`
-        : `Stay under ${money(target)} on ${names.account(f.accountId)} this cycle`;
+        ? `Stay under ${card} ${money(target)} ${level} level this ${unit}`
+        : `Stay under ${money(target)} on ${names.account(f.accountId)} this ${unit}`;
     }
     case "loan_on_time": {
       const due = names.payment(f.loanPaymentId);
