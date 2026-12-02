@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Approved v1.3 |
-| **Last updated** | 2026-12-01 |
+| **Last updated** | 2026-12-02 |
 | **Related docs** | [PRD.md](PRD.md), [DATA_MODEL.md](DATA_MODEL.md) |
 
 ---
@@ -421,7 +421,7 @@ From Phase 5: "The week of Nov 9–15 is due on Mon, Nov 16, and not once its ro
 
 From Phase 6: "The top bar has Minimize and Close after + Add, and they minimize and close the window", and `the_frontend_gets_only_the_window_and_the_file_pickers` lists the three window permissions WIN-1 and WIN-2 need and no more. `window_fit`'s tests use the measured undecorated size (1456 × 909 at 100%), and add that 1080p at 125% now gets the fallback with room to spare and that a work area 909 to 938 px high now fits.
 
-From Phase 7, on the frontend (CHK-10): "A list that fails to load offers Open the app anyway beside Retry, for this session only", where the button is absent while the lists load and a remounted `Root` brings the check-in back, and "A step that throws while drawing shows the error page with Reload and Open the app anyway".
+From Phase 7, on the frontend: (CHK-10) "A list that fails to load offers Open the app anyway beside Retry, for this session only", where the button is absent while the lists load and a remounted `Root` brings the check-in back, and "A step that throws while drawing shows the error page with Reload and Open the app anyway"; and (CHK-11) "Toasts open where the check-in placed them and keep that place", "Arriving on the check-in closes the toasts still open bottom right, an error included", and "A toast opened over the check-in sits bottom centre, and bottom right once it's gone".
 
 **CI (required from Phase 0, GitHub Actions):** on every pull request and every push to `main`, two jobs run side by side. `rust`, on `windows-latest`, runs `cargo fmt --check`, `cargo clippy -D warnings`, `cargo test` and a check that the bindings are up to date. `frontend`, on `ubuntu-latest` because none of it depends on Windows and it's faster there, runs `npm run lint`, `npm run typecheck` and `npm test`. A third job, `check`, passes only when both do, and it's the status the `main` ruleset requires. A newer run on the same branch cancels the older one. CI doesn't build the installer. The Release workflow does that (§11.1), after running the same checks.
 
