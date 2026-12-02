@@ -83,7 +83,7 @@ The sketches below are rough layouts, not pixel-perfect designs. Spacing, colors
 **Added later:**
 - **Phase 2:** a "No backup in the last 7 days." banner at the top with **Back up now** (BAK-7, F9)
 - **Phase 3:**
-  - a "Credit card payment due in 3 days: ₱640.00 owed" banner at the top (CC-7), with a **Pay bill** button that opens F2's transfer. Each active card due within 5 days with something owed gets its own banner, named after the card, soonest first. It says "due today" and "due tomorrow" for 0 and 1 days
+  - a "Credit card payment due in 3 days: ₱640.00 owed" banner at the top (CC-7), with a **Pay bill** button that opens F2's transfer. Each active card due within 5 days with something owed gets its own banner, named after the card, soonest first. It says "due today" and "due tomorrow" for 0 and 1 days. Phase 8 changes what it's about (below)
   - a **Budgets** panel under Recent transactions, with **Manage** (to `/budgets`) in its header: one row per budget, with its chip and name, its period and a `ProgressBar` with the % used. Each bar is for that budget's own current week, month or year, whatever the period switcher shows, like the account balances (DSH-6). With no budgets, it says "No budgets yet."
   - a **Coming up** panel beside Budgets, with **View all** (to `/recurring`) in its header: every date an active recurring rule falls on from tomorrow to 7 days from today, soonest first (DSH-7). Each row has the category chip (or the transfer chip), the title ("Dining Out · Netflix", or "Bank → E-wallet"), "Fri, Nov 6 · Credit card · auto" (or "· needs confirming" for a Confirm rule; a transfer leaves out the account its title names), and the amount. A rule with several dates in the week has a row for each. Past 8 rows, it ends with "+ N more", linking to `/recurring`. With none, it says "Nothing in the next 7 days." Paused and ended rules have no dates, and one-off future-dated transactions stay under Upcoming on the Transactions screen (TXN-8)
   - the "2 recurring transactions are due." banner (F10)
@@ -104,6 +104,11 @@ The sketches below are rough layouts, not pixel-perfect designs. Spacing, colors
   - the **focus rows** at the top of the Safe to spend card, above its title and divided from it by `--hairline`, shown only while a focus is active (CHK-8). There's one flat row per active focus, the month's first: "This week's focus: Keep Dining Out under ₱1,500.00 · ₱640.00 so far" with a `ProgressBar` under it, amber from 80% and red past the target (its state, DATA_MODEL §5.22). A focus that isn't a cap shows its own progress: "Stay under your ₱4,000.00 mid level this week · highest cycle ₱2,310.00" (the highest spending of any statement cycle with a day in the focus's week or month, as it's graded), "Pay E-wallet loan by Fri, Nov 20 · not paid yet" (or "· paid Nov 18"), "Log on at least 5 days this week · 3 days so far". Clicking them opens `/level`. They're for today, like the balances, whatever the period switcher shows. They were planned as a strip, a glass panel of their own between the banners and the stat cards, but the dashboard is already past the blur budget, so they're flat in the card instead (§11 item 88, DESIGN_SYSTEM §11).
   - the dashboard is never shown while a check-in is due: the app opens on `/check-in` instead (§8.7).
   - **the banners share one panel:** every banner above sits in a single glass panel at the top, as flat tinted rows in the same order (loans, the backup warning, cards, then recurring dates due). The panel shows only while a banner does (item 100).
+- **Phase 8:**
+  - **the card banners follow the latest statement** (CC-12, DATA_MODEL §5.5), replacing the Phase 3 rule, in the same place. There's one per active card whose latest statement has something left to pay and is due within 5 days or overdue, soonest first:
+    - `warning`: "Credit card payment due in 3 days: ₱640.00 to pay" ("due today" and "due tomorrow" for 0 and 1 days)
+    - `danger`, once it's overdue: "Credit card payment overdue since Thu, Nov 5: ₱640.00 to pay"
+    - both have **Pay bill**, which fills in that amount (F2, CC-13). Paying the statement removes the banner, whatever the card still owes for spending since it closed.
 
 ---
 
@@ -232,10 +237,20 @@ The dialog is raised glass (Level 2). The app behind it dims and blurs slightly.
 │ This cycle         ₱412.30 spent   (Oct 21 – Nov 20)            │
 │ (Phase 4) Spending level   Past your ₱3,000.00 soft level       │
 │ Statement closes   Nov 20          Payment due   Nov 5          │
+│ (Phase 8) Last statement   ₱640.00 due Nov 5 · ₱640.00 to pay   │
 ├─────────────────────────────────────────────────────────────────┤
 │ (this card's transactions)                                      │
 └─────────────────────────────────────────────────────────────────┘
 ```
+
+**From Phase 8 (CC-14, DATA_MODEL §5.5):**
+- **Payment due** is the next bill still to pay: the latest statement's due date while some of it is left to pay, else the due date of the statement **Statement closes** ends.
+- **Last statement** shows the latest statement's amount and due date, then its status:
+  - "₱640.00 due Nov 5 · ₱640.00 to pay" (or less, after a part payment)
+  - "₱640.00 due Nov 5 · Paid"
+  - "₱640.00 due Nov 5 · ₱640.00 overdue", with the status in `--danger`
+  - "Nothing owed when it closed Oct 20" for a statement of ₱0.00
+- An overdue statement's **Payment due** date is in `--danger` too. A statement that closed before the card was added is never overdue (DATA_MODEL §9 item 144): it keeps "to pay".
 
 ---
 
@@ -266,7 +281,7 @@ Changes to settings save **immediately**, with a "Saved" toast. There's no Save 
 2. The transfer form opens already filled in:
    - **To** = the card
    - **From** = the latest non-card account used, or else the first active non-card account (DATA_MODEL §5.8)
-   - **Amount** = the current amount owed (empty if nothing is owed)
+   - **Amount** = the current amount owed (empty if nothing is owed). From Phase 8, what's left to pay on the latest statement, else the amount owed (CC-13, DATA_MODEL §5.8)
    - **Note** = "Credit card payment"
 3. Change the amount if you're paying part of the bill, then save.
 4. The amount owed goes down. The month's expense total **doesn't change**.
@@ -551,7 +566,7 @@ A full-window screen with **no sidebar**, shown while a check-in is due (CHK-2).
 |---|---|---|
 | **Start** | Always | The win, when there is one: "Dining Out fell by ₱640.00 from the week before." A personal best under it: "Your lowest-spending week of the last 12." Then the last focus's result: "Last week's focus: keep Dining Out under ₱1,500.00. You spent ₱1,720.00, past your ₱1,500.00 target." (or "You kept it: ₱1,180.00."), with a check icon in `--success` or an x icon in `--danger`. With no win and no focus, it says "Here's how last week went." |
 | **Money in and out** | Always | The three stat cards (income, expense, net) with their % change from the period before, the 3 largest expense categories with each one's change, and the budgets for that period as "kept" or "₱30.00 over" |
-| **Card** | Always | The sentence names the highest level reached this cycle: "You're past your mid level this cycle." ("You've reached your mid level this cycle." at exactly the level), or "You're under your soft level this cycle." With several cards it names the one furthest along: "Credit card is past its mid level this cycle." Then each active card in a flat card: its name with the `credit-card` icon, this cycle's spending in `display` size with its `SpendLevelTag` at the right, the three levels ("Soft ₱3,000.00 · Mid ₱4,000.00 · Hard ₱5,000.00"), and "₱6,120.00 owed · 61% of your limit · due Sat, Dec 5", with **Pay bill** (`secondary`, since Next is the step's main button) when something is owed (CHK-9). With no active card: "No credit card." |
+| **Card** | Always | The sentence names the highest level reached this cycle: "You're past your mid level this cycle." ("You've reached your mid level this cycle." at exactly the level), or "You're under your soft level this cycle." With several cards it names the one furthest along: "Credit card is past its mid level this cycle." Then each active card in a flat card: its name with the `credit-card` icon, this cycle's spending in `display` size with its `SpendLevelTag` at the right, the three levels ("Soft ₱3,000.00 · Mid ₱4,000.00 · Hard ₱5,000.00"), and "₱6,120.00 owed · 61% of your limit · due Sat, Dec 5" (from Phase 8 the next bill still to pay, and "overdue since Sat, Dec 5" when the statement is overdue), then from Phase 8 "Last statement ₱5,200.00 due Sat, Dec 5 · ₱5,200.00 to pay", its status worded as on the card's details (§5, CC-14), with **Pay bill** (`secondary`, since Next is the step's main button) when something is owed (CHK-9). With no active card: "No credit card." |
 | **Loans and bills** | Always | What was paid: "2 loan payments paid, ₱2,000.00." Each payment the dashboard's loan banner would show (due within 5 days, or overdue in `--danger`), with **Pay**. One paid from here stays in its place as "Bank loan: ₱1,050.00 paid today" (§11 item 91). "Loans left: ₱14,000.00 · debt-free Aug 10, 2027", and "It moved from Jul 10, 2027." when it changed since the last check-in. Then **Coming up**: the next payday, with **Record now** when it's due ("Payday Sun, Nov 15", "Payday today") or 1–3 days away ("Payday Wed, Nov 18. Paid early?"), the Safe to spend line as on the dashboard card, and the next 3 pay windows as `ForecastRow`s, a short one marked. With no payday rule: "Mark your pay as a payday to see what's coming." |
 | **Goals** | A monthly check-in with at least one active goal. A weekly one only when a goal moved or is Behind | Each active goal's `ProgressBar`, with "Now aims for Jul 5, 2027 (was May 5, 2027)" on one that moved by itself, and its Behind line (§8.4) |
 | **Balance check** | A monthly check-in | "Do these match your real accounts?" One row per account with its balance and a segmented control, **Matches** / **Doesn't match**, with neither chosen to start with. **Next** is disabled until every row has an answer. A row set to Doesn't match shows "Add what's missing with + Add. The balance updates here." (CHK-4) |
@@ -651,7 +666,7 @@ None at the moment. Answered on 2026-10-26:
 
 1. **First launch:** a plain setup form in Phase 1 (ONB-1), polished in Phase 5 (ONB-2).
 2. **Duplicate:** the copy uses **today's date** (TXN-2).
-3. **Pay bill:** suggests the **full amount owed**, and you can edit it (CC-9).
+3. **Pay bill:** suggests the **full amount owed**, and you can edit it (CC-9). From Phase 8 it suggests what's left to pay on the latest statement first (CC-13, item 107).
 4. **Window:** a fixed **1440 × 900** that can't be resized or maximized, instead of remembering its size. It fits both of the owner's monitors (1920 × 1080 and 2560 × 1080) at 100% scaling, and falls back to 1280 × 800 if the screen is too small.
 5. **Logo:** C · Line Door, shown in the sidebar and the title bar (DESIGN_SYSTEM §6.1). Item 102 removes the title bar.
 
@@ -812,3 +827,4 @@ Answered on 2026-12-01 (Phase 7, planning the backlog fixes):
 104. **A check-in that can't load or draw doesn't lock the app** (the owner, CHK-10, [ADR 0016](decisions/0016-check-in-escape-on-failed-load.md)). This extends item 72. **Open the app anyway** sits beside Retry from the first failed load, not only after a Retry fails, and a crash while drawing gets the route's error page (§8.7). A Rust panic isn't handled: the release build aborts, which closes the app on any screen.
 105. **Toasts on the check-in open bottom centre** (the owner, CHK-11). Every toast does, not only a failed Finish's, since Finish sits where a bottom-right toast lands. A toast keeps the place it opened in until it closes, and one still open bottom right when the check-in opens, an error included, closes then. Finish's "Check-in done" (or its "Check this account…" version) opens bottom right, as it shows on the screen Finish goes to. Error toasts keep `role="alert"`: Windows Narrator reads one once inside Sonner's polite region, as the owner heard on a failed Finish (PRD §14, 2026-12-01) (§8.7, DESIGN_SYSTEM §9.1, ARCHITECTURE §5.4).
 106. **Check-in and focus wording** (the owner, CHK-3, CHK-7, CHK-8). Loans and bills' sentence, in order: what's overdue; "You paid what was overdue." when a payment paid from the check-in was overdue; "You paid what's due." when one was paid from the check-in and none of them was overdue, a payment not due yet included; the period's paid line; "No loan payments were paid this week."; "No loans to pay." The period's paid line shows under the first three when there is one. The spending-cap offer's basis says "spent this week so far" (a spending cap is offered only for a week, DATA_MODEL §5.22, so it never says "this month so far"). A card-level offer and focus end with the focus's own "this week" or "this month", not "this cycle", since a week or month can cross the card's cycle date, and its progress reads "highest cycle ₱2,310.00", the figure it's graded on (DATA_MODEL §5.22). The Card step and the card spending-level confirm and warning (F16) keep "this cycle", which there means the current cycle. Every place that shows a focus's sentence takes the new wording, since it's built from the focus's fields: the offers, the dashboard's focus rows, the Level screen and its focus record (so a past card focus now reads "this week" too, not the "this cycle" it was offered with, item 89), and the Start step's last focus, whose result line stays "It reached ₱X." (§2, §8.7, §8.8).
+107. **A card's bill is its latest statement** (the owner, 2026-12-02, CC-12 to CC-14). After the owner paid a statement in full, the spending since it closed still showed as "payment due in 2 days", because the banner used the whole amount owed. The card banners, Pay bill's amount, the card's due date and the new Last statement row follow the latest statement now, the figure Safe to spend already bills (DATA_MODEL §5.5, §5.14). The banner says "to pay", not "owed", since its amount is what's left on the statement, not everything the card owes, and an overdue statement gets a `danger` banner like an overdue loan payment (§2).

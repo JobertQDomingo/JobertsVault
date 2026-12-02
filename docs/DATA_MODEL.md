@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Approved v1.3 |
-| **Last updated** | 2026-11-23 |
+| **Last updated** | 2026-12-02 |
 | **Database** | SQLite (bundled with the app through `rusqlite`) |
 | **Related docs** | [PRD.md](PRD.md), [ARCHITECTURE.md](ARCHITECTURE.md) |
 
@@ -645,9 +645,25 @@ The statement closing date in a given month is `min(statement_day, last day of t
 
 - **Current cycle:** from the day after the most recent closing date before today, through the next closing date (today or later).
 - **Cycle spending (CC-6):** total expenses on the card within the current cycle.
-- **Next due date:** the first date on or after today whose day is `min(due_day, last day of the month)`.
-- **Reminder (CC-7, Phase 3):** shown when the next due date is 5 days away or closer (0–5 days, 0 being today) and `amount_owed > 0`, for active cards only.
+- **Next due date:** the first date on or after today whose day is `min(due_day, last day of the month)`. From Phase 8 the card's due date is the next bill still to pay instead (below).
+- **Reminder (CC-7, Phase 3):** shown when the next due date is 5 days away or closer (0–5 days, 0 being today) and `amount_owed > 0`, for active cards only. Phase 8 replaces it (CC-12, below).
 - **Spending level (CC-10, Phase 4):** see §5.18.
+
+**The latest statement (CC-12 to CC-14, Phase 8).** C₀ and D₀ are the latest statement's closing date and the due date that pays it, as in §5.14: C₀ is the latest closing date on or before today, and D₀ the first due date after C₀.
+
+```
+statement = max(0, −balance as of C₀)                     what was owed when it closed (§5.1)
+paid      = Σ transfers into the card + Σ income on it, dated after C₀ up to today
+left      = min(max(0, statement − paid), amount_owed)    never below 0, never more than owed now
+overdue   = left > 0 and D₀ < today and C₀ ≥ the day the card was added (§9 item 144)
+owing     = left > 0 and (D₀ ≥ today or overdue)
+due date  = D₀ when owing, else the first due date after the current cycle's closing date
+```
+
+- `left` is the forecast's bill for the latest statement (§5.14, `latest_bill`), so the banner, Pay bill and Safe to spend always agree. Nothing is stored.
+- **The card's due date (CC-6, CC-14)** is `due date` above. The card's details, the Accounts list and the check-in's Card step show it. Spending after C₀ is in the next statement, so paying the latest statement moves the due date on to the next one.
+- **Reminder (CC-7, CC-12):** each active card with `owing` gets one, with `days = D₀ − today` and `left` as its amount, when `days` is 0–5 or the statement is `overdue` (`days` below 0). They're listed soonest first, so overdue ones come first. A card with `left = 0` has none, whatever it owes.
+- **The statement's status (CC-14):** "Nothing owed" when `statement = 0`, "Paid" when `left = 0`, overdue when `overdue`, else `left` to pay. A statement that closed before the card was added and is past its due date shows its `left` to pay, never overdue, and the due date moves on to the next statement.
 
 ### 5.6 Budget progress (Phase 3)
 
@@ -685,7 +701,7 @@ monthly_needed = (target_amount − progress) ÷ months left until target_date  
 |---|---|
 | **Quick-add (TXN-1)** | `last_used_account_id`, which is updated whenever a transaction is created. If it's missing or the account is archived or deleted, use the first active account by `sort_order`. |
 | **Pay bill's From account (CC-9)** | The active non-card account on the latest transaction dated today or earlier (`date DESC, id DESC`), going by each transaction's source `account_id`. If there is none, the first active non-card account by `sort_order`. If there's no such account, the field starts empty. |
-| **Pay bill's amount (CC-9)** | The card's `amount_owed`. If that's 0, the field starts empty. |
+| **Pay bill's amount (CC-9, CC-13)** | From Phase 8, the latest statement's `left` (§5.5) when it's above 0, else the card's `amount_owed`. If that's 0 too, the field starts empty. Phases 1–7 always used `amount_owed`. |
 
 ### 5.9 Income-vs-expense chart bars (RPT-1)
 
@@ -955,7 +971,7 @@ shown  = month when the month is due, else week
 - **The figures** of the Money in and out step are the shown period's totals (§5.2), compared **in full** with the period before it (§5.4: a period that's over is always compared in full).
   - The 3 largest expense categories are ranked like the breakdown (§5.10), each with its change (§5.4).
   - **Budgets kept or broken:** each weekly budget for a week, or each monthly budget for a month (§4.3), measured over the shown period: kept when `spent ≤ amount` (§5.6), else `over = spent − amount` says by how much. Yearly budgets show in Your year.
-- **The Card step** shows each active card as it is today (§5.5, §5.18), not as it was at the period's end.
+- **The Card step** shows each active card as it is today (§5.5, §5.18), not as it was at the period's end. From Phase 8 that includes its latest statement and the next bill still to pay (§5.5, CC-14).
 - **The Loans and bills step** shows the loan payments whose expense is dated in the shown period and their total, what's overdue today, `total left` and `debt-free on` (§5.11), and the forecast as it is today (§5.15). **The debt-free date moved** when it differs from `debt_free_on` on the latest earlier check-in row. Nothing is said when there's no earlier row, when either date is none, or when everything left is overdue, now or on that earlier row (the date is then that day, §5.11), so a stored date on or before its row's `completed_on` never counts as moved.
 - **The Goals step** lists every active goal with its progress (§5.7), marks the ones that are Behind (§5.17), and names each goal whose `moved_on` (§4.4) is on or after the shown period's start. It shows in a check-in whose month is due, when there's at least one active goal. When only the week is due, it shows only if some goal is Behind or was moved since the week's start.
 - **The Balance check step (CHK-4)** shows when the month is due. It lists every active account, and any archived one whose balance isn't 0, with its balance today (§5.1), a card as its amount owed. The answers are held by the screen and never sent or stored.
@@ -1522,3 +1538,7 @@ Answered on 2026-11-20 (Phase 5, the goal's two monthly figures):
 Answered on 2026-11-23, reviewing the docs for `v1.0.0`:
 
 149. **The check-in's own focus streak counts the focus it grades** (the owner's choice, 2026-11-23). The Stats and level step counted only grades already stored, so the Start step could say "You kept it" while "N focuses kept in a row" under the level left that focus out until Finish stored it. §5.20 already said the check-in counts as finished "for both streaks", so the code was changed to match (§5.23).
+
+Answered on 2026-12-02, planning Phase 8:
+
+150. **A card's bill is its latest statement** (the owner's choice, 2026-12-02, CC-12 to CC-14). The reminder used the whole amount owed and the first due date on or after today, so after the owner paid a statement in full, the spending since it closed still showed as "payment due in 2 days", as if it were that statement. The reminder, Pay bill's amount and the card's due date now follow the latest statement (§5.5), using the forecast's `latest_bill` (§5.14), so the dashboard, Pay bill and Safe to spend agree. An unpaid statement past its due date is overdue, except one that closed before the card was added (item 144).

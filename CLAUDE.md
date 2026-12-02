@@ -36,6 +36,7 @@ Build **only the current phase**. Don't build features from a later phase, or ou
 
 - **Transfers are never counted as income or expense**, and that includes paying the credit card bill. They have no category, payee or payment method.
 - **Balances are signed.** Credit card debt is a negative balance, and `amount_owed = max(0, −balance)`. In forms, the user types the amount owed as a positive number. Limits aren't enforced: a card can go past its limit, and an account can go below 0. Card spending levels (Phase 4, CC-11) only warn: the hard level asks "Spend anyway?" and never blocks.
+- **A card's bill is its latest statement** (Phase 8, CC-12 to CC-14): what was owed when it closed, less the payments and refunds since (`latest_bill`, DATA_MODEL §5.5). The due banner, Pay bill's amount and the card's due date follow it, never the whole amount owed, so spending after the close never brings the banner back. It's worked out, never stored.
 - **Opening balances are not income**, and forms accept only 0 or more.
 - **Future-dated transactions are allowed** (TXN-8, Phase 3), but they don't count toward any balance, total, report or budget until their date arrives: every figure counts only `date ≤ today`. They're listed only under Upcoming at the top of the transaction list.
 - **Unpaid loan payments aren't transactions** (Phase 4, ADR 0011). They count toward no balance, total, report or budget until they're marked paid, which records an expense. Deleting that expense makes the payment unpaid again. Only the forecast counts unpaid payments, as bills to come.

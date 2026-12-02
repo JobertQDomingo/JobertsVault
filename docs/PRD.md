@@ -4,7 +4,7 @@
 |---|---|
 | **App name** | Jobert's Vault |
 | **Status** | Approved v1.3 |
-| **Last updated** | 2026-12-01 |
+| **Last updated** | 2026-12-02 |
 | **Platform** | Windows desktop app built with Tauri 2: React + TypeScript frontend, Rust backend, SQLite database |
 
 ---
@@ -98,7 +98,7 @@ The user can move to the previous or next period with ◀ ▶ buttons and jump b
 
 ## 7. Functional requirements
 
-Priority: **P1** is in the MVP (Phase 1), **P2** is in Phase 2 (reports), **P3** is in Phase 3 (planning), **P4** is in Phase 4 (loans and forecast), **P5** is in Phase 5 (check-in and polish), **P6** is in Phase 6 (borderless window), and **P7** is in Phase 7 (backlog fixes).
+Priority: **P1** is in the MVP (Phase 1), **P2** is in Phase 2 (reports), **P3** is in Phase 3 (planning), **P4** is in Phase 4 (loans and forecast), **P5** is in Phase 5 (check-in and polish), **P6** is in Phase 6 (borderless window), **P7** is in Phase 7 (backlog fixes), and **P8** is in Phase 8 (card statements).
 
 ### 7.1 Accounts
 
@@ -119,12 +119,15 @@ Priority: **P1** is in the MVP (Phase 1), **P2** is in Phase 2 (reports), **P3**
 | CC-3 | A purchase is recorded as an **expense on the card on the day it is made**, so it shows in cashflow straight away. | P1 |
 | CC-4 | Paying the bill is recorded as a **transfer** from an asset account to the card. It lowers the amount owed and is not counted as an expense. | P1 |
 | CC-5 | A refund or cashback is recorded on the card with a "Refund" income category. It lowers the amount owed and offsets net cashflow. It counts as income, so it doesn't reduce the expense total or the category breakdown. | P1 |
-| CC-6 | The card's detail view shows: amount owed, available credit (limit − owed), % of the limit used, spending in the current statement cycle, and the next due date. | P1 |
-| CC-7 | When the payment due date is 5 days away or closer, the dashboard shows a reminder banner with the amount owed. | P3 |
+| CC-6 | The card's detail view shows: amount owed, available credit (limit − owed), % of the limit used, spending in the current statement cycle, and the next due date. From Phase 8, the due date is the next bill still to pay, and the details show the latest statement (CC-14). | P1 |
+| CC-7 | When the payment due date is 5 days away or closer, the dashboard shows a reminder banner with the amount owed. From Phase 8, it's about the latest statement, not the whole amount owed, and an unpaid one past its due date shows as overdue (CC-12). | P3 |
 | CC-8 | The data model supports any number of cards (v1 is used with one). | P1 |
 | CC-10 | **Spending levels:** each credit card has three spending levels for its current statement cycle: **soft**, **mid** and **hard**, ₱3,000.00, ₱4,000.00 and ₱5,000.00 to start with, changeable in the card's form. The card's details, the Accounts list and the dashboard show which level this cycle's spending has reached. | P4 |
 | CC-11 | Saving an expense on a card that takes this cycle's spending to the **hard** level or past it first asks "Spend anyway?". Reaching the soft or mid level saves at once with a warning. The levels never block spending, as the credit limit doesn't. | P4 |
-| CC-9 | A **Pay bill** button on the card's details opens a transfer to the card, pre-filled with the **full amount owed**. The user can edit the amount for a partial payment. If nothing is owed, the amount starts empty. | P1 |
+| CC-9 | A **Pay bill** button on the card's details opens a transfer to the card, pre-filled with the **full amount owed**. The user can edit the amount for a partial payment. If nothing is owed, the amount starts empty. From Phase 8, it fills in what's left to pay on the latest statement first (CC-13). | P1 |
+| CC-12 | **The reminder follows the latest statement:** the due reminder (CC-7) is about the card's latest statement: what was owed when it closed, less the payments and refunds on the card since. It shows from 5 days before that statement's due date while some of it is left to pay, with that amount. Once the due date has passed it shows as **overdue**, in red like an overdue loan payment, until the statement is paid or the next statement closes and carries what's left over. Spending after the statement closed belongs to the next statement, so it never keeps the reminder on. A statement that closed before the card was added is never overdue. | P8 |
+| CC-13 | **Pay bill pays the statement:** Pay bill (CC-9) fills in what's left to pay on the latest statement. Once that's paid, it fills in the full amount owed, for paying early. If nothing is owed, the amount starts empty. It's always editable. | P8 |
+| CC-14 | **The statement on the card:** the card's details and the check-in's Card step show the latest statement: its amount, its due date, and whether it's paid, how much is left to pay, or that it's overdue. The card's due date everywhere (CC-6, the Accounts list, the check-in) is the next bill still to pay: the latest statement's due date while some of it is left, else the due date of the statement the current cycle closes into. | P8 |
 
 **Due-day rule:** if the statement or due day is greater than the number of days in a month (e.g. 31 in February), the last day of that month is used.
 
@@ -393,6 +396,7 @@ This section is in Phase 2 (see §11), except BAK-5, which is in the MVP because
 | **5: Check-in & polish** | The weekly and monthly check-in with a focus, the Vault level (stats, levels and the Level screen), the theme switch, the Reduce transparency switch, the `?` list of keyboard shortcuts, and accessibility and performance passes |
 | **6: Borderless window** | No Windows title bar: the app's own minimize and close in the top bar, and the window moved by its top bar, sidebar header and aurora |
 | **7: Backlog fixes** | A check-in that can't load or draw no longer locks the app, toasts on the check-in clear of Finish, clearer check-in and focus wording, and design previews that match the app |
+| **8: Card statements** | The card due reminder and Pay bill follow the latest statement instead of the whole amount owed, an overdue statement gets its own banner, and the card's details and the check-in show the statement |
 
 ## 12. How we'll measure success
 
@@ -523,6 +527,11 @@ None at the moment. All earlier questions have been answered and are recorded in
 | 2026-12-01 | A toast still open bottom right when the check-in opens closes then, an unread error included, rather than covering Next and Finish until it times out or is closed: one left open when a check-in comes due on focus or at midnight, or a "Saved" or warning from the save that made it due (the owner, after the review of CHK-11) |
 | 2026-12-01 | Check-in and focus wording (UI_FLOWS §11 item 106): paying a due payment from Loans and bills says "You paid what's due.", the spending-cap offer says "spent this week so far", and a card-level focus names its week or month, not "this cycle", with "highest cycle ₱X" as its progress, since it's graded on the highest cycle with a day in that week or month (the owner, CHK-3, CHK-7, CHK-8) |
 | 2026-12-01 | The `docs/design/` previews get one pass measured against the running app. Where they differ, the app is right unless it breaks a DESIGN_SYSTEM rule, which goes to the owner (the owner) |
+| 2026-12-02 | Phase 8, Card statements, ships as `v1.2.0`, a minor version, since it adds the overdue card banner and the statement line (the owner chose the scope; `/release` makes any `feat` commit a minor version) |
+| 2026-12-02 | The card due reminder is about the latest statement: what's left to pay on it, from 5 days before its due date, the same figure as Safe to spend's card bill (DATA_MODEL §5.5, §5.14). It used the whole amount owed, so after a statement was paid in full, spending since its close still showed as "payment due in 2 days" (the owner, CC-12) |
+| 2026-12-02 | An unpaid statement past its due date gets a `danger` banner like an overdue loan payment, until it's paid or the next statement closes and carries it over. A statement that closed before the card was added is never overdue, as for the Bills stat (DATA_MODEL §9 item 144) (the owner, CC-12) |
+| 2026-12-02 | Pay bill fills in what's left to pay on the latest statement, else the full amount owed, for paying early (the owner, CC-13) |
+| 2026-12-02 | The card's details and the check-in's Card step show the latest statement, and a card's due date everywhere is the next bill still to pay, so a paid statement's date stops showing as due (the owner, CC-14) |
 
 ---
 
