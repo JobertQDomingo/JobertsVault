@@ -10,7 +10,6 @@ use ts_rs::TS;
 use crate::domain::card_cycle::card_cycle;
 use crate::domain::checkin::{self, Scores, StatName};
 use crate::domain::focus::{self, CapState, Ended, FocusResult, PaymentDates};
-use crate::domain::forecast::latest_bill;
 use crate::domain::levels::{
     self, CardCycles, Condition, ConditionCode, LevelFacts, NextMove, OverdueCard, OverduePayment,
 };
@@ -608,14 +607,10 @@ pub(crate) fn gather(
             completed_cycles: completed_cycles(conn, a.id, statement_day, due_day, today)?,
             current_cycle: card.cycle_spending,
         });
-        let row = repo::accounts::find(conn, a.id, today)?
-            .ok_or_else(|| crate::services::not_found("account", a.id))?;
-        let (state, due, close) = forecast::card_state(conn, &row, statement_day, due_day, today)?;
-        let amount = latest_bill(&state);
-        // A statement that closed before the card was added says nothing about what was on it
-        // (DATA_MODEL §9 item 144).
-        if amount > Money::ZERO && due < today && close >= added_on(&row.created_at)? {
-            overdue_cards.push((due, a.id, amount));
+        // The same statement as the card's banner and details (DATA_MODEL §5.5).
+        let s = &card.statement;
+        if s.overdue {
+            overdue_cards.push((s.due_on, a.id, s.left));
         }
     }
     overdue_cards.sort();
@@ -725,15 +720,6 @@ fn completed_cycles(
         )?));
     }
     Ok(totals)
-}
-
-/// The local date of a `created_at` stamp.
-fn added_on(created_at: &str) -> Result<NaiveDate, AppError> {
-    chrono::DateTime::parse_from_rfc3339(created_at)
-        .map(|t| t.with_timezone(&chrono::Local).date_naive())
-        .map_err(|_| AppError::Database {
-            message: "A stored timestamp is invalid".into(),
-        })
 }
 
 pub(crate) fn stored_date(text: &str) -> Result<NaiveDate, AppError> {

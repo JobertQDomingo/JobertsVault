@@ -52,7 +52,7 @@ export default async (app) => {
       ...real,
       backupDue: true,
       recurringDue: 3,
-      cardsDue: [{ accountId: 4, amountOwed: 840000, days: 2 }],
+      cardsDue: [{ accountId: 4, amount: 840000, dueDate: "2026-11-23", days: 2 }],
       loansDue: [
         { loanId: 9001, name: "t24 Bank loan", accountId: 2, paymentId: 9001, amount: 105000, dueDate: "2026-11-15", days: -6, moreOverdue: 0, moveFirst: null },
         { loanId: 9002, name: "t24 E-wallet loan", accountId: 3, paymentId: 9002, amount: 100000, dueDate: "2026-11-24", days: 3, moreOverdue: 0, moveFirst: 80000 },

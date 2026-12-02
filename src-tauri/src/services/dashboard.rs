@@ -3,7 +3,6 @@ use rusqlite::Connection;
 use serde::Serialize;
 use ts_rs::TS;
 
-use crate::domain::card_cycle;
 use crate::domain::loan;
 use crate::domain::money::Money;
 use crate::error::AppError;
@@ -102,15 +101,17 @@ pub struct LoansLeft {
     pub overdue: bool,
 }
 
-/// A card's due-date reminder (CC-7, DATA_MODEL §5.5).
+/// A card's latest statement due within 5 days or overdue (CC-7, CC-12, DATA_MODEL §5.5).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export)]
 pub struct CardDue {
     #[ts(type = "number")]
     pub account_id: i64,
-    pub amount_owed: Money,
-    /// 0 when the payment is due today.
+    /// What's left to pay on the statement.
+    pub amount: Money,
+    pub due_date: NaiveDate,
+    /// 0 when it's due today, below 0 when it's overdue.
     #[ts(type = "number")]
     pub days: i64,
 }
@@ -138,14 +139,17 @@ pub fn get(
         .iter()
         .filter(|a| !a.archived)
         .filter_map(|a| {
-            let card = a.card.as_ref()?;
-            Some(CardDue {
+            let s = &a.card.as_ref()?.statement;
+            let days = (s.due_on - today).num_days();
+            (s.owing && days <= 5).then_some(CardDue {
                 account_id: a.id,
-                amount_owed: card.amount_owed,
-                days: card_cycle::reminder_days(card.due_date, card.amount_owed, today)?,
+                amount: s.left,
+                due_date: s.due_on,
+                days,
             })
         })
         .collect();
+    // Stable, so cards due the same day keep the accounts' order.
     cards_due.sort_by_key(|c| c.days);
     let (loans_due, loans_left) = loan_reminders(&accounts, &loans::list(conn, today)?, today);
     let recent = repo::transactions::recent(conn, &today.to_string(), 20)?
@@ -619,61 +623,125 @@ mod tests {
         );
     }
 
-    #[test]
-    fn active_cards_due_within_5_days_with_something_owed_get_a_reminder() {
-        let mut conn = db();
-        // The helper's cards are due on the 5th.
-        let soon = account(&mut conn, AccountKind::CreditCard, "Visa");
-        account(&mut conn, AccountKind::CreditCard, "Paid off");
-        let shelved = account(&mut conn, AccountKind::CreditCard, "Shelved");
-        spend(&mut conn, 64_000, d(2026, 10, 25), soon);
-        spend(&mut conn, 10_000, d(2026, 10, 25), shelved);
-        accounts::archive(&mut conn, shelved, true, now()).unwrap();
-
-        let due = |today| get(&conn, &MONTH, today).unwrap().cards_due;
-        assert_eq!(due(d(2026, 10, 30)), [], "6 days away");
-        assert_eq!(
-            due(d(2026, 11, 2)),
-            [CardDue {
-                account_id: soon,
-                amount_owed: Money(64_000),
-                days: 3,
-            }]
-        );
-        assert_eq!(due(d(2026, 11, 5))[0].days, 0, "due today");
+    /// A card added Nov 3 (`now`) that closes on `statement_day` and is due on `due_day`.
+    fn card_on(conn: &mut Connection, name: &str, statement_day: i64, due_day: i64) -> i64 {
+        let id = account(conn, AccountKind::CreditCard, name);
+        let fields = AccountFields {
+            name: name.into(),
+            opening_balance: Money(0),
+            credit_limit: Some(Money(1_000_000)),
+            statement_day: Some(statement_day),
+            due_day: Some(due_day),
+            spend_soft: None,
+            spend_mid: None,
+            spend_hard: None,
+        };
+        accounts::update(conn, id, fields, now()).unwrap();
+        id
     }
 
     #[test]
-    fn cards_due_come_soonest_first() {
+    fn active_cards_get_a_reminder_from_5_days_before_their_statement_is_due() {
+        let mut conn = db();
+        // The helper's cards close on the 20th and are due on the 5th.
+        let soon = account(&mut conn, AccountKind::CreditCard, "Visa");
+        account(&mut conn, AccountKind::CreditCard, "Paid off");
+        let shelved = account(&mut conn, AccountKind::CreditCard, "Shelved");
+        spend(&mut conn, 64_000, d(2026, 11, 10), soon);
+        spend(&mut conn, 10_000, d(2026, 11, 10), shelved);
+        accounts::archive(&mut conn, shelved, true, now()).unwrap();
+
+        let due = |today| get(&conn, &MONTH, today).unwrap().cards_due;
+        assert_eq!(due(d(2026, 11, 29)), [], "6 days away");
+        assert_eq!(
+            due(d(2026, 12, 2)),
+            [CardDue {
+                account_id: soon,
+                amount: Money(64_000),
+                due_date: d(2026, 12, 5),
+                days: 3,
+            }]
+        );
+        assert_eq!(due(d(2026, 12, 5))[0].days, 0, "due today");
+        assert_eq!(due(d(2026, 12, 7))[0].days, -2, "overdue");
+        // The Dec 20 statement carries it over, due Jan 5.
+        assert_eq!(due(d(2026, 12, 20)), []);
+        assert_eq!(due(d(2026, 12, 31))[0].amount, Money(64_000));
+    }
+
+    #[test]
+    fn cards_due_come_overdue_first_then_soonest_then_in_the_accounts_order() {
         let mut conn = db();
         let later = account(&mut conn, AccountKind::CreditCard, "Due 5th");
-        let sooner = account(&mut conn, AccountKind::CreditCard, "Due 3rd");
-        accounts::update(
-            &mut conn,
-            sooner,
-            AccountFields {
-                name: "Due 3rd".into(),
-                opening_balance: Money(0),
-                credit_limit: Some(Money(1_000_000)),
-                statement_day: Some(20),
-                due_day: Some(3),
-                spend_soft: None,
-                spend_mid: None,
-                spend_hard: None,
-            },
-            now(),
-        )
-        .unwrap();
-        spend(&mut conn, 1_000, d(2026, 10, 25), later);
-        spend(&mut conn, 1_000, d(2026, 10, 25), sooner);
+        let tied = card_on(&mut conn, "Due 3rd too", 20, 3);
+        let late = card_on(&mut conn, "Due 30th", 20, 30);
+        let sooner = card_on(&mut conn, "Due 3rd", 20, 3);
+        accounts::reorder(&mut conn, vec![later, sooner, late, tied], now()).unwrap();
+        for card in [later, tied, late, sooner] {
+            spend(&mut conn, 1_000, d(2026, 11, 10), card);
+        }
 
-        let ids: Vec<_> = get(&conn, &MONTH, d(2026, 11, 1))
+        let ids: Vec<_> = get(&conn, &MONTH, d(2026, 12, 1))
             .unwrap()
             .cards_due
             .iter()
             .map(|c| (c.account_id, c.days))
             .collect();
-        assert_eq!(ids, [(sooner, 2), (later, 4)]);
+        assert_eq!(ids, [(late, -1), (sooner, 2), (tied, 2), (later, 4)]);
+    }
+
+    #[test]
+    fn a_statement_paid_in_full_has_no_reminder_and_pay_bill_fills_in_the_rest() {
+        // The owner's card on 2026-12-02 (DATA_MODEL §9 item 150): statement 15, due 4.
+        let mut conn = db();
+        let bank = account(&mut conn, AccountKind::Bank, "Bank");
+        let card = card_on(&mut conn, "Card", 15, 4);
+        spend(&mut conn, 710_101, d(2026, 11, 10), card);
+        spend(&mut conn, 300_000, d(2026, 11, 20), card);
+        spend(&mut conn, 143_564, d(2026, 12, 1), card);
+        let today = d(2026, 12, 2);
+        let pay = |conn: &mut Connection, amount| {
+            add(
+                conn,
+                TransactionKind::Transfer,
+                amount,
+                today,
+                bank,
+                None,
+                Some(card),
+            )
+        };
+        let summary = |conn: &Connection| {
+            let dash = get(conn, &MONTH, today).unwrap();
+            let account = dash.accounts.into_iter().find(|a| a.id == card).unwrap();
+            (dash.cards_due, account.card.unwrap())
+        };
+
+        // Unpaid: the Nov 15 statement is due in 2 days, without the spending since.
+        let (due, _) = summary(&conn);
+        assert_eq!((due[0].amount, due[0].days), (Money(710_101), 2));
+        assert_eq!(
+            transactions::pay_bill_defaults(&conn, card, today)
+                .unwrap()
+                .amount,
+            Some(Money(710_101))
+        );
+
+        pay(&mut conn, 710_101);
+        let (due, summary) = summary(&conn);
+        assert_eq!(due, []);
+        assert_eq!(
+            (summary.statement.amount, summary.statement.left),
+            (Money(710_101), Money::ZERO)
+        );
+        assert_eq!(summary.due_date, d(2027, 1, 4));
+        assert_eq!(summary.amount_owed, Money(443_564));
+        assert_eq!(
+            transactions::pay_bill_defaults(&conn, card, today)
+                .unwrap()
+                .amount,
+            Some(Money(443_564))
+        );
     }
 
     /// A new loan borrowed on Nov 1, paid from `account` into Loan, with these payments.

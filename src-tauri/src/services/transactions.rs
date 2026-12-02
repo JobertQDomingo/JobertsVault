@@ -259,12 +259,18 @@ pub fn pay_bill_defaults(
     card_id: i64,
     today: NaiveDate,
 ) -> Result<PayBillDefaults, AppError> {
-    let owed = accounts::get(conn, card_id, today)?
+    let card = accounts::get(conn, card_id, today)?
         .card
         .ok_or_else(|| AppError::Conflict {
             message: "Only a credit card has a bill to pay".into(),
-        })?
-        .amount_owed;
+        })?;
+    // What's left on the latest statement, else the whole amount owed, for paying early (CC-13).
+    let s = card.statement;
+    let owed = if s.known && s.left > Money::ZERO {
+        s.left
+    } else {
+        card.amount_owed
+    };
     let from_account_id =
         match repo::transactions::latest_non_card_source(conn, &today.to_string())? {
             Some(id) => Some(id),
@@ -1269,6 +1275,7 @@ mod tests {
 
     #[test]
     fn pay_bill_amount_is_the_amount_owed_or_empty() {
+        // Added today (Nov 3): its Oct 20 statement is unknown, so it's the whole amount owed.
         let mut conn = db();
         let cash = cash(&conn);
         let visa = card(&mut conn, "Visa", 50_000);

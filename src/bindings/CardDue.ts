@@ -2,10 +2,14 @@
 import type { Money } from "./Money";
 
 /**
- * A card's due-date reminder (CC-7, DATA_MODEL §5.5).
+ * A card's latest statement due within 5 days or overdue (CC-7, CC-12, DATA_MODEL §5.5).
  */
-export type CardDue = { accountId: number, amountOwed: Money, 
+export type CardDue = { accountId: number, 
 /**
- * 0 when the payment is due today.
+ * What's left to pay on the statement.
+ */
+amount: Money, dueDate: string, 
+/**
+ * 0 when it's due today, below 0 when it's overdue.
  */
 days: number, };
