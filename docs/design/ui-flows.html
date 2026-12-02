@@ -160,7 +160,7 @@ table.fc tr.mv td:first-child { padding-left: 38px; }
               <div class="v-card v-banners">
                 <div class="v-banner warning later later-tag"><i data-lucide="calendar-clock" class="s20"></i><div class="msg">E-wallet loan: ₱1,000.00 due Wed, Oct 28<div class="cap">E-wallet has ₱150.00. Move ₱850.00 there first.</div></div><button class="v-btn secondary sm" type="button">Pay</button><span class="phase">P4</span></div>
                 <div class="v-banner warning later later-tag"><i data-lucide="triangle-alert" class="s20"></i><div class="msg">No backup in the last 7 days.</div><button class="v-btn secondary sm" type="button">Back up now</button><span class="phase">P2</span></div>
-                <div class="v-banner warning later later-tag"><i data-lucide="credit-card" class="s20"></i><div class="msg">Credit card payment due in 3 days: ₱640.00 owed</div><button class="v-btn secondary sm" type="button">Pay bill</button><span class="phase">P3</span></div>
+                <div class="v-banner warning later later-tag"><i data-lucide="credit-card" class="s20"></i><div class="msg">Credit card payment due in 3 days: ₱640.00 to pay</div><button class="v-btn secondary sm" type="button">Pay bill</button><span class="phase">P3 · P8</span></div>
                 <div class="v-banner info later later-tag"><i data-lucide="repeat" class="s20"></i><div class="msg">2 recurring transactions are due.</div><button class="v-btn secondary sm" type="button">Review</button><span class="phase">P3</span></div>
               </div>
               <div class="cols c3">
@@ -372,7 +372,7 @@ table.fc tr.mv td:first-child { padding-left: 38px; }
           <div class="v-acct" style="grid-template-columns:16px 28px minmax(0,1fr) auto"><i data-lucide="grip-vertical" class="muted s14"></i><span class="ico"><i data-lucide="wallet"></i></span><div><span>Cash</span><div class="sub">Cash</div></div><span class="money">₱320.00</span></div>
           <div class="v-acct" style="grid-template-columns:16px 28px minmax(0,1fr) auto"><i data-lucide="grip-vertical" class="muted s14"></i><span class="ico"><i data-lucide="landmark"></i></span><div><span>Bank</span><div class="sub">Bank</div></div><span class="money">₱8,410.75</span></div>
           <div class="v-acct" style="grid-template-columns:16px 28px minmax(0,1fr) auto"><i data-lucide="grip-vertical" class="muted s14"></i><span class="ico"><i data-lucide="smartphone"></i></span><div><span>E-wallet</span><div class="sub">E-wallet</div></div><span class="money">₱150.00</span></div>
-          <div class="v-acct" style="grid-template-columns:16px 28px minmax(0,1fr) auto"><i data-lucide="grip-vertical" class="muted s14"></i><span class="ico"><i data-lucide="credit-card"></i></span><div><span>Credit card</span><div class="sub">Credit card · 6% of limit</div></div><span class="money">₱640.00 owed</span></div>
+          <div class="v-acct" style="grid-template-columns:16px 28px minmax(0,1fr) auto"><i data-lucide="grip-vertical" class="muted s14"></i><span class="ico"><i data-lucide="credit-card"></i></span><div><span>Credit card</span><div class="sub">Credit card · 6% of limit<span class="later"> · Due Nov 5 <span class="phase">P8</span></span></div></div><span class="money">₱640.00 owed</span></div>
           <div class="v-total" style="border-radius:0"><span>Net balance</span><span class="money">₱8,240.75</span></div>
           <div class="row" style="padding:10px 16px;gap:6px;color:var(--muted-foreground)"><i data-lucide="chevron-right" class="s14"></i>Show archived (1)</div>
         </div>
@@ -411,6 +411,7 @@ table.fc tr.mv td:first-child { padding-left: 38px; }
                 <tr><td class="muted">This cycle (Oct 21 – Nov 20)</td><td style="text-align:right" class="money">₱412.30 spent</td></tr>
                 <tr><td class="muted">Statement closes</td><td style="text-align:right"><b>Nov 20</b></td></tr>
                 <tr><td class="muted">Payment due</td><td style="text-align:right"><b>Nov 5</b></td></tr>
+                <tr class="later"><td class="muted">Last statement <span class="phase">P8</span></td><td style="text-align:right" class="num">₱640.00 due Nov 5 · ₱640.00 to pay</td></tr>
               </tbody>
             </table>
           </div>
@@ -804,6 +805,7 @@ table.fc tr.mv td:first-child { padding-left: 38px; }
                 <div class="row" style="gap:8px;align-items:baseline"><span class="display">₱612.59</span><span class="muted">this cycle</span></div>
                 <span class="muted num">Soft ₱3,000.00 · Mid ₱4,000.00 · Hard ₱5,000.00</span>
                 <div class="row" style="justify-content:space-between"><span class="muted num">₱840.29 owed · 8% of your limit · due Thu, Nov 5</span><button class="v-btn secondary sm" type="button">Pay bill</button></div>
+                <span class="muted num later">Last statement: ₱840.29 due Thu, Nov 5 · ₱840.29 to pay <span class="phase">P8</span></span>
               </div>
             </div>
             <div class="ci-foot"><button class="v-btn secondary" type="button">Back</button><button class="v-btn primary" type="button">Next<span class="kbd-in">Enter</span></button></div>

@@ -26,6 +26,7 @@ import {
   SpendLevelTag,
 } from "@/components/SpendLevel";
 import { StatCard } from "@/components/StatCard";
+import { StatementText } from "@/components/StatementText";
 import { StatHexagon, StatScores } from "@/components/StatHexagon";
 import { Segmented } from "@/components/ui/segmented";
 import { Button } from "@/components/ui/button";
@@ -457,10 +458,17 @@ export function cardStep(ctx: Ctx): Step {
                 `${money(ctx, card.amountOwed)} owed`,
                 a.creditLimit !== null &&
                   `${card.utilizationPercent}% of your limit`,
-                formatDue(card.dueDate, ctx.data.today),
               ]
                 .filter(Boolean)
                 .join(" · ")}
+              {" · "}
+              {card.statement.overdue ? (
+                <span className="text-danger">
+                  {formatOverdue(card.dueDate, ctx.data.today)}
+                </span>
+              ) : (
+                formatDue(card.dueDate, ctx.data.today)
+              )}
             </Muted>
             {/* Secondary, since Next is the step's main button (CHK-9). */}
             {card.amountOwed > 0 && (
@@ -473,6 +481,14 @@ export function cardStep(ctx: Ctx): Step {
               </Button>
             )}
           </div>
+          <Muted>
+            Last statement:{" "}
+            <StatementText
+              statement={card.statement}
+              money={(amount) => money(ctx, amount)}
+              date={(iso) => weekdayDate(iso, ctx.data.today)}
+            />
+          </Muted>
         </Flat>
       );
     }),

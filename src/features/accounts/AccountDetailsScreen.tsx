@@ -11,6 +11,7 @@ import { Loading, Skeleton } from "@/components/Loading";
 import { MoneyText } from "@/components/MoneyText";
 import { PeriodSwitcher } from "@/components/PeriodSwitcher";
 import { ProgressBar } from "@/components/ProgressBar";
+import { StatementText } from "@/components/StatementText";
 import { useQuickAdd } from "@/components/QuickAddProvider";
 import {
   levelAmount,
@@ -32,6 +33,7 @@ import { usePeriodQuery } from "@/hooks/usePeriodQuery";
 import { useSettings } from "@/hooks/useSettings";
 import { formatShortDate } from "@/lib/dates";
 import { formatMoney, type MoneySettings } from "@/lib/money";
+import { cn } from "@/lib/utils";
 import { AccountDialog } from "./AccountDialog";
 
 /**
@@ -204,11 +206,28 @@ function Summary({
                   "Statement closes",
                   <b key="s">{formatShortDate(card.cycleEnd)}</b>,
                 ],
-                ["Payment due", <b key="d">{formatShortDate(card.dueDate)}</b>],
+                [
+                  "Payment due",
+                  <b
+                    key="d"
+                    className={cn(card.statement.overdue && "text-danger")}
+                  >
+                    {formatShortDate(card.dueDate)}
+                  </b>,
+                ],
+                [
+                  "Last statement",
+                  <StatementText
+                    key="t"
+                    statement={card.statement}
+                    money={money}
+                    date={formatShortDate}
+                  />,
+                ],
               ].map(([label, value]) => (
                 <tr key={String(label)}>
                   <td className="text-muted-foreground">{label}</td>
-                  <td className="text-right">{value}</td>
+                  <td className="text-right tabular-nums">{value}</td>
                 </tr>
               ))}
             </tbody>

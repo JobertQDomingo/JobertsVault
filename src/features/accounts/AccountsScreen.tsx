@@ -2,7 +2,11 @@ import { ChevronRight, Plus } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
 import type { Account } from "@/bindings/Account";
-import { ACCOUNT_KINDS, AccountRow } from "@/components/AccountRow";
+import {
+  ACCOUNT_KINDS,
+  AccountRow,
+  CardDueText,
+} from "@/components/AccountRow";
 import { ErrorState } from "@/components/ErrorState";
 import { GlassPanel } from "@/components/GlassPanel";
 import { Loading, Skeleton } from "@/components/Loading";
@@ -19,9 +23,14 @@ import { cn } from "@/lib/utils";
 import { AccountDialog } from "./AccountDialog";
 
 const subtitle = (a: Account) =>
-  a.card
-    ? `${ACCOUNT_KINDS[a.kind]} · ${a.card.utilizationPercent}% of limit`
-    : ACCOUNT_KINDS[a.kind];
+  a.card ? (
+    <>
+      {ACCOUNT_KINDS[a.kind]} · {a.card.utilizationPercent}% of limit ·{" "}
+      <CardDueText card={a.card} />
+    </>
+  ) : (
+    ACCOUNT_KINDS[a.kind]
+  );
 
 function AccountLink({ account }: { account: Account }) {
   return (

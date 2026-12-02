@@ -59,8 +59,10 @@ test("a card shows what's owed, the limit, the cycle and the due date (CC-6)", a
     "Available credit₱9,360.00" +
       "This cycle (Oct 21 – Nov 20)₱412.30 spent" +
       "Statement closesNov 20" +
-      "Payment dueNov 5",
+      "Payment dueNov 5" +
+      "Last statement₱640.00 due Nov 5 · ₱640.00 to pay",
   );
+  expect(screen.getByText("Nov 5").className).not.toContain("text-danger");
   expect(screen.getByText("owed")).toBeTruthy();
   await waitFor(() =>
     expect(calls("list_transactions")).toContainEqual({
@@ -75,6 +77,25 @@ test("a card shows what's owed, the limit, the cycle and the due date (CC-6)", a
       page: 0,
     }),
   );
+});
+
+test("an overdue statement shows its due date and what's left in red (CC-14)", async () => {
+  const overdue = ACCOUNTS.map((a) =>
+    a.card
+      ? {
+          ...a,
+          card: {
+            ...a.card,
+            statement: { ...a.card.statement, left: 20000, overdue: true },
+          },
+        }
+      : a,
+  );
+  renderRoute("/accounts/4", answers(overdue));
+  expect((await screen.findByText("₱200.00 overdue")).className).toBe(
+    "text-danger",
+  );
+  expect(screen.getByText("Nov 5").className).toContain("text-danger");
 });
 
 test("a bank account shows its balance and no card figures", async () => {

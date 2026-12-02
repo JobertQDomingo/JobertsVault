@@ -170,6 +170,7 @@ function DashboardBody({
             key={due.accountId}
             due={due}
             name={accounts.get(due.accountId)?.name}
+            today={data.today}
           />
         ))}
         <RecurringDue count={data.recurringDue} today={data.today} />
@@ -617,17 +618,31 @@ function LoanDueBanner({
   );
 }
 
-/** A card payment due within 5 days, with something owed (CC-7). */
-function CardDueBanner({ due, name }: { due: CardDue; name?: string }) {
+/**
+ * A card's latest statement with something left to pay, due within 5 days or overdue, with Pay
+ * bill (CC-7, CC-12, UI_FLOWS §2).
+ */
+function CardDueBanner({
+  due,
+  name,
+  today,
+}: {
+  due: CardDue;
+  name?: string;
+  today: string;
+}) {
   const { payBill } = useQuickAdd();
-  const when =
-    due.days === 0
-      ? "today"
+  const late = due.days < 0;
+  const when = late
+    ? formatOverdue(due.dueDate, today)
+    : due.days === 0
+      ? "due today"
       : due.days === 1
-        ? "tomorrow"
-        : `in ${due.days} days`;
+        ? "due tomorrow"
+        : `due in ${due.days} days`;
   return (
     <Banner
+      tone={late ? "danger" : "warning"}
       icon={CreditCard}
       action={
         <Button size="sm" onClick={() => payBill(due.accountId)}>
@@ -635,7 +650,8 @@ function CardDueBanner({ due, name }: { due: CardDue; name?: string }) {
         </Button>
       }
     >
-      {name} payment due {when}: <MoneyText amount={due.amount} kind="owed" />
+      {name} payment {when}: <MoneyText amount={due.amount} kind="balance" /> to
+      pay
     </Banner>
   );
 }

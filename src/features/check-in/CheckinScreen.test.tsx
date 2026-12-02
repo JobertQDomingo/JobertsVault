@@ -194,6 +194,67 @@ test("the step is kept in the URL, Enter is Next and Alt+← is Back", async () 
   expect(stepLine()).toBe("Step 3 of 6 · Card");
 });
 
+test("the Card step shows the next bill and the latest statement, in red when overdue (CHK-9, CC-14)", async () => {
+  const card = CHECKIN.cards[0];
+  const overdue = {
+    ...card,
+    card: {
+      ...card.card!,
+      statement: { ...card.card!.statement, overdue: true },
+    },
+  };
+  for (const [cards, due, status] of [
+    [CHECKIN.cards, "due Thu, Nov 5", "₱640.00 to pay"],
+    [[overdue], "overdue since Thu, Nov 5", "₱640.00 overdue"],
+  ] as const) {
+    renderRoute("/check-in?step=card", {
+      ...NAMES,
+      get_checkin: { ...CHECKIN, cards },
+    });
+    const owed = await screen.findByText(/owed · 6% of your limit/);
+    expect(owed.textContent).toBe(`₱640.00 owed · 6% of your limit · ${due}`);
+    expect(within(owed).queryByText(due)?.className).toBe(
+      status.endsWith("overdue") ? "text-danger" : undefined,
+    );
+    expect(screen.getByText(/^Last statement/).textContent).toBe(
+      `Last statement: ₱640.00 due Thu, Nov 5 · ${status}`,
+    );
+    cleanup();
+  }
+});
+
+test("the Card step's statement line reads cleanly for a statement of nothing or one it can't know (CC-14)", async () => {
+  const card = CHECKIN.cards[0];
+  for (const [statement, text] of [
+    [
+      { amount: 0, left: 0 },
+      "Last statement: Nothing owed when it closed Tue, Oct 20",
+    ],
+    [
+      { amount: 0, left: 0, known: false },
+      "Last statement: Closed before the card was added",
+    ],
+  ] as const) {
+    renderRoute("/check-in?step=card", {
+      ...NAMES,
+      get_checkin: {
+        ...CHECKIN,
+        cards: [
+          {
+            ...card,
+            card: {
+              ...card.card!,
+              statement: { ...card.card!.statement, ...statement },
+            },
+          },
+        ],
+      },
+    });
+    expect((await screen.findByText(/^Last statement/)).textContent).toBe(text);
+    cleanup();
+  }
+});
+
 test("the Start step leads with the win, then the best and the last focus (CHK-6)", async () => {
   open(CHECKIN);
   await screen.findByText(/^Step 1 of/);

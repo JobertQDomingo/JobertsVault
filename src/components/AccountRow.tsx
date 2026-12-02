@@ -8,12 +8,23 @@ import {
 import type { ReactNode } from "react";
 import type { Account } from "@/bindings/Account";
 import type { AccountKind } from "@/bindings/AccountKind";
+import type { CardSummary } from "@/bindings/CardSummary";
 import { formatShortDate } from "@/lib/dates";
 import { named, offered } from "@/lib/records";
 import { cn } from "@/lib/utils";
 import { MoneyText } from "./MoneyText";
 import { SpendLevelTag } from "./SpendLevel";
 import type { ComboboxOption } from "./ui/combobox";
+
+/** A card's next bill still to pay, "Due Dec 5", or "Overdue since Dec 1" in red (CC-14). */
+export const CardDueText = ({ card }: { card: CardSummary }) =>
+  card.statement.overdue ? (
+    <span className="text-danger">
+      Overdue since {formatShortDate(card.dueDate)}
+    </span>
+  ) : (
+    <>Due {formatShortDate(card.dueDate)}</>
+  );
 
 /** DESIGN_SYSTEM §6 fixed icons. */
 export const ACCOUNT_ICONS: Record<AccountKind, LucideIcon> = {
@@ -92,7 +103,7 @@ export function AccountRow({
                       card.availableCredit >= 0 && "text-muted-foreground",
                     )}
                   />{" "}
-                  · Due {formatShortDate(card.dueDate)}
+                  · <CardDueText card={card} />
                 </>
               ))}
             {card && card.spendLevel !== "none" && (
