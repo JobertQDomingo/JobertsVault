@@ -278,7 +278,7 @@ The tables above are text on a panel. Text also sits on these surfaces, measured
 | Credit card | `credit-card` |
 | Debt-free (sidebar, Phase 4) | `hand-coins` |
 | Forecast (sidebar, Phase 4) | `calendar-range` |
-| A card payment due (banner) | `credit-card` |
+| A card payment due or overdue (banner) | `credit-card` |
 | A loan payment due (banner) | `calendar-clock` |
 | A loan payment overdue, a pay window that runs short | `octagon-alert` (banner) and `triangle-alert` (in a row) |
 | Pay bill (the card's details) | `banknote` |

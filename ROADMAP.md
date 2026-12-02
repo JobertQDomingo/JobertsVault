@@ -275,10 +275,10 @@ The owner planned it on 2026-12-01 from the whole Backlog ([ADR 0016](docs/decis
 
 ## Phase 8 · Card statements (`v1.2.0`)
 
-The owner planned it on 2026-12-02, after paying a statement in full and still seeing the rest of the card's balance as "payment due in 2 days". The rules are PRD §7.2 (CC-12 to CC-14) and §14, DATA_MODEL §5.5, §5.8, §5.19 and §9 item 150, UI_FLOWS §2, §5, F2, §8.7 and §11 item 107, and DESIGN_SYSTEM §9.1. No schema change and no migration: the latest statement is worked out from the balances with the forecast's `latest_bill` (DATA_MODEL §5.14), and nothing is stored.
+The owner planned it on 2026-12-02, after paying a statement in full and still seeing the rest of the card's balance as "payment due in 2 days". The rules are PRD §7.2 (CC-12 to CC-14) and §14, DATA_MODEL §5.5, §5.8, §5.19 and §9 item 150, UI_FLOWS §2, §5, F2, §8.7 and §11 item 107, DESIGN_SYSTEM §6 and §9.1, and [ADR 0017](docs/decisions/0017-card-bills-follow-the-statement.md). No schema change and no migration: the latest statement is worked out from the balances with the forecast's `latest_bill` (DATA_MODEL §5.14), and nothing is stored.
 
-- [ ] The latest statement in the backend: each card summary's `statement` and its next due date, `cardsDue` from the statement with overdue ones, and Pay bill's amount from the statement [CC-12] [CC-13] [CC-14]
-- [ ] The statement in the app: the card banners' "to pay" wording and the overdue `danger` banner, the Last statement row and overdue due date on the card's details, the statement line on the check-in's Card step, and the `docs/design/` previews to match [CC-12] [CC-14]
+- [ ] The latest statement in the backend: each card summary's `statement` and its next due date, `cardsDue` from the statement with overdue ones, Pay bill's amount from the statement, and the Bills stat's overdue cards read from the same `statement` [CC-12] [CC-13] [CC-14]
+- [ ] The statement in the app: the card banners' "to pay" wording and the overdue `danger` banner, the Last statement row and overdue due date on the card's details, "Overdue since" on the account rows, the statement line on the check-in's Card step, and the `docs/design/` previews to match [CC-12] [CC-14]
 - [ ] Review every doc against the shipped app, and update any that drifted [CC-12] [CC-13] [CC-14]
 - [ ] Release `v1.2.0` with `/release`, then use it in the installed app: it updated itself with its data intact, the paid Maribank Credit statement shows as Paid with no card banner, and Pay bill fills in the amount owed
 
