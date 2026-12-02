@@ -11,7 +11,7 @@ Short records of the big decisions behind Jobert's Vault: what was decided, why,
 | [0003](0003-logic-in-rust.md) | Business logic in Rust; the frontend never runs SQL | Accepted | 2026-10-26 |
 | [0004](0004-rusqlite-single-connection.md) | rusqlite with one connection, rather than sqlx with a pool | Accepted | 2026-10-26 |
 | [0005](0005-balances-calculated-on-request.md) | Balances calculated when requested, never stored | Accepted | 2026-10-26 |
-| [0006](0006-credit-card-accounting.md) | Card purchases are expenses when made; bill payments are transfers | Accepted | 2026-10-26 |
+| [0006](0006-credit-card-accounting.md) | Card purchases are expenses when made; bill payments are transfers | Accepted, amended by 0017 | 2026-10-26 |
 | [0007](0007-glassmorphism-2.md) | Visual style: Glassmorphism 2.0, with the aurora painted by the app | Accepted | 2026-10-26 |
 | [0008](0008-fixed-window-size.md) | A fixed 1440 × 900 window that can't be resized | Accepted, amended by 0015 | 2026-10-26 |
 | [0009](0009-offline-only.md) | Offline only: no network access at all | Superseded by 0010 | 2026-10-26 |
@@ -22,6 +22,7 @@ Short records of the big decisions behind Jobert's Vault: what was decided, why,
 | [0014](0014-check-in-escape-on-failed-finish.md) | A check-in that can't be saved doesn't lock the app | Accepted, amended by 0016 | 2026-11-19 |
 | [0015](0015-borderless-window.md) | A borderless window with the app's own minimize and close | Accepted | 2026-12-01 |
 | [0016](0016-check-in-escape-on-failed-load.md) | A check-in that can't load or draw doesn't lock the app | Accepted | 2026-12-01 |
+| [0017](0017-card-bills-follow-the-statement.md) | A card's bill is its latest statement, not the whole amount owed | Accepted | 2026-12-02 |
 
 ## When to write one
 

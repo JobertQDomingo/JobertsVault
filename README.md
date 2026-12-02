@@ -15,6 +15,7 @@ A private desktop app for Windows that tracks personal cashflow (income and expe
 | **5: Check-in & polish** | A required weekly and monthly check-in that ends with one focus to do better, the Vault level (six stats and ten levels worked out from your real data), Theme and Reduce transparency switches, a `?` list of every keyboard shortcut, and an accessibility pass |
 | **6: Borderless window** | No Windows title bar: the app's own minimize and close in the top bar, and the window moved by its top bar, sidebar header and aurora |
 | **7: Backlog fixes** | A check-in that can't load or draw no longer locks the app, toasts on the check-in clear of Finish, clearer check-in and focus wording, and design previews that match the app |
+| **8: Card statements** | The card due reminder and Pay bill follow the latest statement instead of the whole amount owed, an overdue statement gets its own banner, and the card's details and the check-in show the statement |
 
 See [PRD.md](docs/PRD.md) for the full requirements.
 
@@ -90,7 +91,7 @@ Start with [docs/README.md](docs/README.md) for the reading order.
 | [ROADMAP.md](ROADMAP.md) | Phase checklists and progress |
 | [RELEASING.md](RELEASING.md) | How a change gets from a branch to every installed copy |
 | [WORKFLOW.md](WORKFLOW.md) | How the next update is planned and built, with `/cycle` and `/task` |
-| [docs/decisions/](docs/decisions/README.md) | Decision records 0001–0016: why the big choices were made |
+| [docs/decisions/](docs/decisions/README.md) | Decision records 0001–0017: why the big choices were made |
 | [docs/design/](docs/design/) | Visual previews of the design system and every screen. Open the `.html` files in a browser. |
 | `assets/brand/` | The logo (`logo.svg`), one-color versions and the 1024 px app icon source |
 
