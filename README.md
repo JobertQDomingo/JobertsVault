@@ -2,7 +2,7 @@
 
 A private desktop app for Windows that tracks personal cashflow (income and expenses) by **day, week, month or year**. You enter every transaction yourself, and all data stays in a local SQLite file on your computer. Your financial data is never sent over the internet. The only network use is checking GitHub for app updates, which you can turn off, and the app works fully offline.
 
-> **Status:** `v1.1.0` (2026-12-01) has everything from Phases 1–6 below. See [ROADMAP.md](ROADMAP.md) for progress.
+> **Status:** `v1.1.1` (2026-12-02) has everything from Phases 1–7 below. See [ROADMAP.md](ROADMAP.md) for progress.
 
 ## Features
 
