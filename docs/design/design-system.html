@@ -47,12 +47,13 @@
 .mini-shell .cards .v-card { display: grid; place-items: center; color: var(--muted-foreground); }
 .icon-tile { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: grid; gap: 8px; justify-items: start; }
 .icon-tile .ico { width: 36px; height: 36px; border-radius: 10px; background: var(--muted); display: grid; place-items: center; }
-.cal { width: 268px; border-radius: 16px; padding: 12px; }
-.cal .hd { display: flex; justify-content: space-between; align-items: center; font-weight: 600; margin-bottom: 8px; }
-.cal .g { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; font-size: 12px; font-variant-numeric: tabular-nums; }
-.cal .g .dow { color: var(--muted-foreground); font-weight: 600; padding: 4px 0; }
-.cal .g .d { height: 30px; line-height: 30px; border-radius: 9px; }
-.cal .g .d.out { color: var(--muted-foreground); }
+/* The app's date picker (react-day-picker): the month on the left, both arrows on the right, 32 px days */
+.cal { width: fit-content; border-radius: 16px; padding: 12px; }
+.cal .hd { display: flex; align-items: center; gap: 4px; height: 32px; font-weight: 600; margin-bottom: 8px; }
+.cal .hd > span { flex: 1; padding: 0 4px; }
+.cal .g { display: grid; grid-template-columns: repeat(7, 32px); text-align: center; font-variant-numeric: tabular-nums; }
+.cal .g .dow { height: 32px; line-height: 32px; font-size: 12px; color: var(--muted-foreground); }
+.cal .g .d { height: 32px; line-height: 32px; border-radius: 10px; }
 .cal .g .d.sel { background: var(--primary); color: var(--primary-foreground); font-weight: 600; }
 .dd { display: grid; grid-template-columns: minmax(0, 240px) minmax(0, 1fr); gap: 4px 24px; margin: 0; }
 .dd dt { font-weight: 600; padding-top: 12px; border-top: 1px solid var(--border); }
@@ -76,6 +77,14 @@ pre.code { margin: 0; background: var(--surface); border: 1px solid var(--border
   .mini-shell .v-side { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .lift:hover { transform: none; } }
+/* Measured in the app (T04, Phase 7): the dashboard's budget row, a bar's %, Safe to spend, the Paid off badge */
+.bud-row { display: grid; grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1.25fr); gap: 12px; align-items: center; padding: 8px 18px; }
+.v-prog-row .pc { min-width: 40px; text-align: right; font-size: 12px; line-height: 16px; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+.sts { padding: 16px 18px; display: grid; gap: 4px; align-content: start; }
+.sts .hd { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.sts .short { color: var(--danger); font-weight: 600; display: flex; gap: 4px; align-items: center; }
+.lvl { display: inline-flex; gap: 4px; align-items: center; }
+.paid-off { border-radius: 999px; padding: 0 8px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--success); background: color-mix(in srgb, var(--success) var(--tint), transparent); }
 /* Phase 5 specimens: light and dark side by side, whatever the theme switch says */
 .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 500px), 1fr)); gap: 12px; }
 .pair > .aurora { border: 1px solid var(--border); border-radius: 16px; padding: 20px; overflow: hidden; display: grid; gap: 12px; align-content: start; }
@@ -88,11 +97,11 @@ pre.code { margin: 0; background: var(--surface); border: 1px solid var(--border
     <h1>Design system</h1>
     <p class="lede">The visual version of DESIGN_SYSTEM.md, now in the Glassmorphism 2.0 style. The app's surfaces are frosted glass floating over a soft colored light we call the aurora. Every color, size and component here uses the app's real tokens. Use the switches to see light or dark mode, or what the app looks like with Windows transparency turned off.</p>
     <div class="meta">
-      <span class="pill style"><i data-lucide="circle-check" class="s14"></i> Approved v1.3</span>
+      <span class="pill style"><i data-lucide="circle-check" class="s14"></i> Approved v1.2</span>
       <span class="pill style"><i data-lucide="sparkles" class="s14"></i> Glassmorphism 2.0</span>
       <span class="pill">Sora · lucide icons</span>
       <span class="pill">Peso ₱</span>
-      <span class="pill">Updated Oct 26, 2026</span>
+      <span class="pill">Measured against the app Dec 2, 2026</span>
     </div>
   </header>
 
@@ -134,8 +143,8 @@ pre.code { margin: 0; background: var(--surface); border: 1px solid var(--border
       <div class="v-card lv1">
         <div class="v-card-h"><span class="lv-title"><i data-lucide="panel-left" class="s20"></i>Level 1 · Panel</span></div>
         <p class="cap" style="margin:0;padding:0 18px 10px">Sidebar, top bar, toolbars and cards. Glass 62%, blur 22 px, bright 1 px edge, soft shadow.</p>
-        <div class="v-row compact"><span class="chip" style="--c:var(--cat-2)"><i data-lucide="shopping-cart"></i></span><div class="what"><b>Food &amp; Groceries</b><span>Rows inside are flat, not blurred</span></div><span class="money exp">−₱85.20</span></div>
-        <div class="v-row compact"><span class="chip" style="--c:var(--cat-12)"><i data-lucide="briefcase"></i></span><div class="what"><b>Salary</b><span>Employer · Bank</span></div><span class="money inc">+₱4,200.00</span></div>
+        <div class="v-row compact"><span class="chip" style="--c:var(--cat-2)"><i data-lucide="shopping-cart"></i></span><span class="line">Food &amp; Groceries · Market</span><span class="money exp">−₱85.20</span></div>
+        <div class="v-row compact"><span class="chip" style="--c:var(--cat-12)"><i data-lucide="briefcase"></i></span><span class="line">Salary · Employer</span><span class="money inc">+₱4,200.00</span></div>
       </div>
       <div class="v-dialog lv2">
         <span class="lv-title"><i data-lucide="layers" class="s20"></i>Level 2 · Raised</span>
@@ -207,15 +216,19 @@ pre.code { margin: 0; background: var(--surface); border: 1px solid var(--border
 @utility glass        { background: var(--glass);        border: 1px solid var(--edge); backdrop-filter: blur(22px) saturate(170%); box-shadow: var(--shadow-panel); }
 @utility glass-raised { background: var(--glass-strong); border: 1px solid var(--edge); backdrop-filter: blur(32px) saturate(180%); box-shadow: var(--shadow-raised); }
 
-@media (prefers-reduced-transparency: reduce) {
-  .glass, .glass-raised { background: var(--glass-solid); backdrop-filter: none; }
-}</pre>
+/* §2.4: Windows' setting or the Reduce transparency switch (SET-8), through one variant */
+@custom-variant transparency-off {
+  @media (prefers-reduced-transparency: reduce) { @slot; }
+  &amp;:where(.reduce-transparency, .reduce-transparency *) { @slot; }
+}
+.glass, .glass-raised { @variant transparency-off { background: var(--glass-solid); } }
+* { @variant transparency-off { backdrop-filter: none; } }</pre>
   </section>
 
   <!-- 4. Type -->
   <section class="s" id="type">
     <h2><span class="sec-no">§4</span> Typography</h2>
-    <p class="sec-intro"><b>Sora</b>, a clean geometric typeface, is bundled inside the app in weights 400, 600 and 700 (the app has no network access). I checked that it has fixed-width digits, so amounts line up in columns, and that it includes the ₱ sign. If it ever fails to load, the app falls back to Segoe UI Variable.</p>
+    <p class="sec-intro"><b>Sora</b>, a clean geometric typeface, is bundled inside the app in weights 400, 600 and 700, so no font is ever downloaded. It has fixed-width digits through <code>tabular-nums</code>, so amounts line up in columns, and the true minus sign. It has no ₱, ▲ or ▼: those come from the Segoe UI fallback, which ships with Windows.</p>
     <div class="preview on-surface shot" style="padding:10px">
       <div class="type-row"><code>display</code><div class="display">₱8,240.75</div><div class="spec">30 / 36 · 700 · −2% · amounts</div></div>
       <div class="type-row"><code>h1</code><div style="font-size:24px;line-height:32px;font-weight:700;letter-spacing:-0.02em">Dashboard</div><div class="spec">24 / 32 · 700 · −2% · page titles</div></div>
@@ -274,13 +287,13 @@ pre.code { margin: 0; background: var(--surface); border: 1px solid var(--border
       <div class="mini-shell">
         <div class="v-side"><b style="font-size:12px">Sidebar · 228 px</b><i></i><i></i><i></i><i></i></div>
         <div class="v-main">
-          <div class="v-top"><span>Top bar · page title + Add</span></div>
+          <div class="v-top"><span>Top bar · page title, Add, minimize and close</span></div>
           <div class="v-period" style="font-size:12px;padding:6px 12px">Period bar</div>
           <div class="cards"><div class="v-card">card</div><div class="v-card">card</div><div class="v-card">card</div></div>
         </div>
       </div>
     </div>
-    <p class="cap" style="margin-top:8px">The window is a <b>fixed 1440 × 900</b>, not resizable or maximizable, and it falls back to 1280 × 800, with the same layout zoomed to 88.9%, if the screen is too small. Every panel floats with a 12 px gap, including from the window edge. The content column is 1176 px wide, and it scrolls under the fixed top bar.</p>
+    <p class="cap" style="margin-top:8px">The window is a <b>fixed 1440 × 900</b>, not resizable or maximizable, and it falls back to 1280 × 800, with the same layout zoomed to 88.9%, if the screen is too small. It has no Windows title bar: minimize and close are in the top bar. Every panel floats with a 12 px gap, including from the window edge. The content column is 1176 px wide, and it scrolls under the fixed top bar.</p>
   </section>
 
   <!-- 6. Icons -->
@@ -295,7 +308,8 @@ pre.code { margin: 0; background: var(--surface); border: 1px solid var(--border
       <div class="icon-tile"><span class="ico"><i data-lucide="credit-card" class="s20"></i></span><b>Credit card</b><code class="cap">credit-card</code></div>
       <div class="icon-tile"><span class="ico"><i data-lucide="hand-coins" class="s20"></i></span><b>Debt-free (sidebar)</b><code class="cap">hand-coins</code></div>
       <div class="icon-tile"><span class="ico"><i data-lucide="calendar-range" class="s20"></i></span><b>Forecast (sidebar)</b><code class="cap">calendar-range</code></div>
-      <div class="icon-tile"><span class="ico"><i data-lucide="calendar-clock" class="s20" style="color:var(--warning)"></i></span><b>A loan payment due</b><code class="cap">calendar-clock</code></div>
+      <div class="icon-tile"><span class="ico"><i data-lucide="credit-card" class="s20" style="color:var(--warning)"></i></span><b>A card payment due (banner)</b><code class="cap">credit-card</code></div>
+      <div class="icon-tile"><span class="ico"><i data-lucide="calendar-clock" class="s20" style="color:var(--warning)"></i></span><b>A loan payment due (banner)</b><code class="cap">calendar-clock</code></div>
       <div class="icon-tile"><span class="ico"><i data-lucide="octagon-alert" class="s20" style="color:var(--danger)"></i></span><b>Overdue (banner)</b><code class="cap">octagon-alert</code></div>
       <div class="icon-tile"><span class="ico"><i data-lucide="triangle-alert" class="s20" style="color:var(--danger)"></i></span><b>Overdue or short (in a row)</b><code class="cap">triangle-alert</code></div>
       <div class="icon-tile"><span class="ico"><i data-lucide="banknote" class="s20"></i></span><b>Pay bill</b><code class="cap">banknote</code></div>
@@ -304,6 +318,7 @@ pre.code { margin: 0; background: var(--surface); border: 1px solid var(--border
       <div class="icon-tile"><span class="ico"><i data-lucide="x" class="s20" style="color:var(--danger)"></i></span><b>A focus missed</b><code class="cap">x</code></div>
       <div class="icon-tile"><span class="ico"><i data-lucide="circle" class="s20"></i></span><b>A condition not met</b><code class="cap">circle</code></div>
       <div class="icon-tile"><span class="ico"><i data-lucide="lock" class="s20"></i></span><b>A level not reached</b><code class="cap">lock</code></div>
+      <div class="icon-tile"><span class="row" style="gap:6px"><span class="ico"><i data-lucide="minus" class="s20"></i></span><span class="ico"><i data-lucide="x" class="s20"></i></span></span><b>Minimize / Close the window</b><code class="cap">minus · x</code></div>
       <div class="icon-tile"><img src="../../assets/brand/logo.svg" width="36" height="36" alt=""><b>App logo</b><span class="cap">C · Line Door</span></div>
     </div>
 
@@ -380,6 +395,10 @@ pre.code { margin: 0; background: var(--surface); border: 1px solid var(--border
           <tr><td>Month period</td><td class="nowrap">October 2026 · Sep 25 – Oct 24, 2026</td><td>A range when the month start day is after the 1st</td></tr>
           <tr><td>Year period</td><td class="nowrap">2026</td><td>Always the calendar year</td></tr>
           <tr><td>Date input</td><td class="nowrap">10/26/2026</td><td>Stored as <code>2026-10-26</code></td></tr>
+          <tr><td>Date and time</td><td class="nowrap">Oct 20, 2026 9:30 AM</td><td>Backups</td></tr>
+          <tr><td>Pay window <span class="phase">P4</span></td><td class="nowrap">Dec 5–14 · Nov 30 – Dec 4</td><td>Adds the year when it isn't this year: Dec 30, 2026 – Jan 14, 2027</td></tr>
+          <tr><td>A payment due <span class="phase">P4</span></td><td class="nowrap">due today · due tomorrow · due Fri, Nov 20</td><td></td></tr>
+          <tr><td>An overdue payment <span class="phase">P4</span></td><td class="nowrap">overdue since Mon, Nov 16</td><td></td></tr>
         </tbody>
       </table>
     </div>
@@ -394,7 +413,7 @@ pre.code { margin: 0; background: var(--surface); border: 1px solid var(--border
     <h3 class="sub">Buttons</h3>
     <div class="preview on-surface stack">
       <div class="row">
-        <button class="v-btn primary" type="button"><i data-lucide="plus"></i> Add</button>
+        <button class="v-btn primary" type="button"><i data-lucide="plus"></i> Add<span class="kbd-in">Ctrl+N</span></button>
         <button class="v-btn primary is-hover" type="button">Hover</button>
         <button class="v-btn primary is-focus" type="button">Focused</button>
         <button class="v-btn secondary" type="button">Cancel</button>
@@ -416,7 +435,7 @@ pre.code { margin: 0; background: var(--surface); border: 1px solid var(--border
       <div class="grid g3">
         <div class="v-field"><span class="v-label">Payee</span><div class="v-input"><span class="ph">e.g. Corner Cafe</span></div><span class="v-help">Optional</span></div>
         <div class="v-field"><span class="v-label">Payee (focused)</span><div class="v-input is-focus">Corner Ca<span class="caret"></span></div></div>
-        <div class="v-field"><span class="v-label">Amount (error)</span><div class="v-input amount is-error">0.00</div><span class="v-err"><i data-lucide="circle-alert" class="s14"></i>Amount must be more than 0</span></div>
+        <div class="v-field"><span class="v-label">Amount (error)</span><div class="v-input amount is-error">0.00</div><span class="v-err">Amount must be more than 0</span></div>
       </div>
     </div>
 
@@ -427,16 +446,22 @@ pre.code { margin: 0; background: var(--surface); border: 1px solid var(--border
           <span class="v-label" style="background:var(--glass-strong);border-radius:999px;padding:1px 8px;width:fit-content">Category</span>
           <div class="v-input is-focus"><span class="grow">din<span class="caret"></span></span><i data-lucide="chevron-down" class="muted"></i></div>
           <div class="v-menu">
-            <div class="opt on"><span class="chip sm" style="--c:var(--cat-6)"><i data-lucide="utensils"></i></span><span><mark>Din</mark>ing Out</span><i data-lucide="corner-down-left" class="s14 muted" style="margin-left:auto"></i></div>
+            <div class="opt on"><span class="chip sm" style="--c:var(--cat-6)"><i data-lucide="utensils"></i></span><span>Dining Out</span></div>
           </div>
         </div>
         <div class="v-field">
           <span class="v-label" style="background:var(--glass-strong);border-radius:999px;padding:1px 8px;width:fit-content">Date</span>
-          <div class="v-input" style="width:268px"><span class="grow num">10/26/2026</span><i data-lucide="calendar" class="muted"></i></div>
+          <div class="v-input" style="width:250px;padding-right:2px"><span class="grow num">10/26/2026</span><button class="v-btn ghost icon" type="button" aria-label="Choose date"><i data-lucide="calendar-days"></i></button></div>
           <div class="cal" id="cal"></div>
         </div>
       </div>
-      <p class="cap" style="margin-top:12px">Menus and the calendar are raised glass. Weeks start on the first day set in Settings (Monday by default). ↑ / ↓ in the date field move one day. Typing filters the categories, and Enter picks one.</p>
+      <p class="cap" style="margin-top:12px">Menus and the calendar are raised glass. The list is as wide as its field, and the highlighted option has a <code>--wash</code> fill. Weeks start on the first day set in Settings (Monday by default), and only the month's own days are drawn. ↑ / ↓ in the date field move one day. Typing filters the categories, and Enter picks one.</p>
+    </div>
+
+    <h3 class="sub">Top bar and <code>WindowControls</code> <span class="phase">Phase 6</span></h3>
+    <div class="preview stack">
+      <div class="v-top"><h1>Dashboard</h1><button class="v-btn primary" type="button"><i data-lucide="plus"></i> Add<span class="kbd-in">Ctrl+N</span></button><span class="v-win"><span title="Minimize"><i data-lucide="minus"></i></span><span class="close" title="Close"><i data-lucide="x"></i></span></span></div>
+      <p class="cap">The top bar ends with <b>Add</b> and the window's own Minimize and Close, 8 px after it and 4 px apart: <code>ghost</code> 32 px buttons with a 16 px icon in <code>--muted-foreground</code>. Close turns solid <code>--danger</code> on hover, as Windows' close turns red. The bar's empty space and title move the window.</p>
     </div>
 
     <h3 class="sub">Period bar and segmented control</h3>
@@ -460,70 +485,91 @@ pre.code { margin: 0; background: var(--surface); border: 1px solid var(--border
     </div>
 
     <h3 class="sub">Rows: transactions and accounts</h3>
-    <div class="grid g2">
+    <div class="preview">
+      <div class="v-card" style="overflow:hidden">
+        <div class="v-day"><span>Today</span><span class="money exp">−₱85.20</span></div>
+        <div class="v-row is-hover"><span class="chip" style="--c:var(--cat-2)"><i data-lucide="shopping-cart"></i></span><div class="what"><b>Food &amp; Groceries</b><span>Market · weekly shop</span></div><span class="acct">Cash</span><span class="money exp amt">−₱85.20</span><div class="acts"><button class="v-btn ghost icon" type="button" aria-label="Edit"><i data-lucide="pencil"></i></button><button class="v-btn ghost icon" type="button" aria-label="Duplicate"><i data-lucide="copy"></i></button></div></div>
+        <div class="v-row"><span class="chip xfer"><i data-lucide="arrow-left-right"></i></span><div class="what"><b>Transfer</b><span>October bill</span></div><span class="acct">Bank → Credit card</span><span class="money xfer amt" style="display:inline-flex;gap:4px;align-items:center;justify-self:end"><i data-lucide="arrow-left-right"></i>₱1,200.00</span><div class="acts"></div></div>
+        <div class="v-day"><span>Sun, Oct 25</span><span class="money inc">+₱4,200.00</span></div>
+        <div class="v-row"><span class="chip" style="--c:var(--cat-12)"><i data-lucide="briefcase"></i></span><div class="what"><b>Salary</b><span>Employer</span></div><span class="acct">Bank</span><span class="money inc amt">+₱4,200.00</span><div class="acts"></div></div>
+      </div>
+      <p class="cap" style="margin-top:12px">The Transactions list: chip, category with the payee and note, account, amount. Rows are 52 px tall. The first row is in its hover state: <code>--glass-hover</code>, with the edit and duplicate buttons.</p>
+    </div>
+    <div class="grid g2" style="margin-top:16px">
       <div class="preview">
-        <div class="v-card">
-          <div class="v-day"><span>Today, Mon Oct 26</span><span class="money exp">−₱85.20</span></div>
-          <div class="v-row compact is-hover"><span class="chip" style="--c:var(--cat-2)"><i data-lucide="shopping-cart"></i></span><div class="what"><b>Food &amp; Groceries</b><span>Market · weekly shop · Cash</span></div><div class="row" style="gap:4px"><span class="money exp">−₱85.20</span><button class="v-btn ghost icon" type="button" aria-label="Edit"><i data-lucide="pencil"></i></button><button class="v-btn ghost icon" type="button" aria-label="Duplicate"><i data-lucide="copy"></i></button></div></div>
-          <div class="v-row compact"><span class="chip xfer"><i data-lucide="arrow-left-right"></i></span><div class="what"><b>Transfer</b><span>October bill · Bank → Credit card</span></div><span class="money xfer">₱1,200.00</span></div>
-          <div class="v-row compact"><span class="chip" style="--c:var(--cat-12)"><i data-lucide="briefcase"></i></span><div class="what"><b>Salary</b><span>Employer · Bank</span></div><span class="money inc">+₱4,200.00</span></div>
+        <div class="v-card" style="overflow:hidden">
+          <div class="v-card-h"><h3>Recent transactions</h3><a class="v-link" href="#components">View all</a></div>
+          <div class="v-row compact"><span class="chip" style="--c:var(--cat-2)"><i data-lucide="shopping-cart"></i></span><span class="line">Food &amp; Groceries · Market</span><span class="money exp">−₱85.20</span></div>
+          <div class="v-row compact"><span class="chip xfer"><i data-lucide="arrow-left-right"></i></span><span class="line">Bank → Credit card</span><span class="money xfer" style="display:inline-flex;gap:4px;align-items:center"><i data-lucide="arrow-left-right"></i>₱1,200.00</span></div>
+          <div class="v-row compact"><span class="chip" style="--c:var(--cat-12)"><i data-lucide="briefcase"></i></span><span class="line">Salary · Employer</span><span class="money inc">+₱4,200.00</span></div>
         </div>
-        <p class="cap" style="margin-top:12px">The first row is in its hover state: a lighter wash, with the edit and duplicate buttons.</p>
+        <p class="cap" style="margin-top:12px">The dashboard's compact rows: chip, "Category · payee" on one line, amount. The whole row opens the transaction.</p>
       </div>
       <div class="preview">
-        <div class="v-card">
-          <div class="v-acct" style="border-top:0"><span class="ico"><i data-lucide="wallet"></i></span><b>Cash</b><span class="money">₱320.00</span></div>
-          <div class="v-acct"><span class="ico"><i data-lucide="landmark"></i></span><b>Bank</b><span class="money">₱8,410.75</span></div>
-          <div class="v-acct"><span class="ico"><i data-lucide="credit-card"></i></span><div><b>Credit card</b><div class="sub">Available ₱9,360.00 · Due Nov 5</div></div><span class="money">₱640.00 owed</span></div>
-          <div class="v-acct"><span class="ico"><i data-lucide="smartphone"></i></span><div><b>Old Wallet</b><div class="sub">Archived</div></div><span class="money exp">−₱45.00</span></div>
+        <div class="v-card" style="overflow:hidden">
+          <div class="v-acct" style="border-top:0"><span class="ico"><i data-lucide="wallet"></i></span><span>Cash</span><span class="money">₱320.00</span></div>
+          <div class="v-acct"><span class="ico"><i data-lucide="landmark"></i></span><span>Bank</span><span class="money">₱8,410.75</span></div>
+          <div class="v-acct"><span class="ico"><i data-lucide="credit-card"></i></span><div><span>Credit card</span><div class="sub">Available ₱9,360.00 · Due Nov 5</div></div><span class="money">₱640.00 owed</span></div>
+          <div class="v-acct"><span class="ico"><i data-lucide="smartphone"></i></span><div><span>Old Wallet</span><div class="sub">Archived</div></div><span class="money exp">−₱45.00</span></div>
           <div class="v-total"><span>Net balance</span><span class="money">₱8,045.75</span></div>
         </div>
       </div>
     </div>
 
     <h3 class="sub">Progress bars <span class="phase">Phase 3</span></h3>
-    <div class="preview on-surface stack">
-      <div class="v-prog-row"><span style="width:170px" class="chip-name"><span class="chip sm" style="--c:var(--cat-6)"><i data-lucide="utensils"></i></span>Dining Out</span><div class="v-progress"><i style="width:77.5%"></i></div><span class="num cap" style="width:150px;text-align:right">77% · ₱310 of ₱400</span></div>
-      <div class="v-prog-row"><span style="width:170px" class="chip-name"><span class="chip sm" style="--c:var(--cat-2)"><i data-lucide="shopping-cart"></i></span>Food &amp; Groceries</span><div class="v-progress warn"><i style="width:86.7%"></i></div><span class="num cap" style="width:150px;text-align:right">86% · ₱520 of ₱600</span></div>
-      <div class="v-prog-row"><span style="width:170px" class="chip-name"><span class="chip sm" style="--c:var(--cat-4)"><i data-lucide="shopping-bag"></i></span>Shopping</span><div class="v-progress over"><i style="width:100%"></i></div><span class="num cap" style="width:150px;text-align:right">120% · ₱30 over</span></div>
-      <div class="v-prog-row"><span style="width:170px" class="chip-name"><span class="chip sm" style="--c:var(--cat-2)"><i data-lucide="coins"></i></span>E-wallet loan <span class="phase">P4</span></span><div class="v-progress"><i style="width:25%"></i></div><span class="num cap" style="width:150px;text-align:right">25% paid · ₱9,000 left</span></div>
-      <span class="cap">Below 80% uses the accent, from 80% amber, from 100% red. The % is rounded down and always written next to the bar. A goal's bar and a loan's bar have no thresholds: the accent, then green once it's reached or paid off.</span>
+    <div class="preview stack">
+      <div class="v-card" style="overflow:hidden;padding-bottom:8px">
+        <div class="v-card-h"><h3>Budgets</h3><a class="v-link" href="#components">Manage</a></div>
+        <div class="bud-row"><span class="chip-name"><span class="chip sm" style="--c:var(--cat-6)"><i data-lucide="utensils"></i></span>Dining Out</span><span class="cap">Monthly</span><div class="v-prog-row"><div class="v-progress"><i style="width:77.5%"></i></div><span class="pc">77%</span></div></div>
+        <div class="bud-row"><span class="chip-name"><span class="chip sm" style="--c:var(--cat-2)"><i data-lucide="shopping-cart"></i></span>Food &amp; Groceries</span><span class="cap">Monthly</span><div class="v-prog-row"><div class="v-progress warn"><i style="width:86.7%"></i></div><span class="pc">86%</span></div></div>
+        <div class="bud-row"><span class="chip-name"><span class="chip sm" style="--c:var(--cat-4)"><i data-lucide="shopping-bag"></i></span>Shopping</span><span class="cap">Weekly</span><div class="v-prog-row"><div class="v-progress over"><i style="width:100%"></i></div><span class="pc">120%</span></div></div>
+      </div>
+      <span class="cap">The dashboard's budgets: an 8 px bar on a <code>--wash</code> track with a 1 px <code>--hairline</code> edge, and its % 10 px after it in small muted text, right-aligned in at least 40 px so bars in a list end level. Below 80% the fill is the accent, from 80% amber, from 100% red. A goal's bar and a loan's bar have no thresholds: the accent, then green once it's reached or paid off.</span>
     </div>
 
     <h3 class="sub">Safe to spend and loan cards <span class="phase">Phase 4</span></h3>
     <div class="preview">
       <div class="grid g2">
-        <div class="v-card v-stat">
-          <span class="lab">Safe to spend until Tue, Nov 24</span>
+        <div class="v-card sts">
+          <div class="hd"><span class="muted">Safe to spend until Tue, Nov 24</span><a class="v-link" href="#components">View forecast</a></div>
           <span class="display">₱3,508.77</span>
           <span class="cap num">₱116.95 a day · 30 days left</span>
           <span class="cap num">₱2,944.28 held back for Dec 25, 2026 – Jan 24, 2027</span>
         </div>
-        <div class="v-card v-stat">
-          <span class="lab">Safe to spend until Tue, Nov 24</span>
+        <div class="v-card sts">
+          <div class="hd"><span class="muted">Safe to spend until Tue, Nov 24</span><a class="v-link" href="#components">View forecast</a></div>
           <span class="display">₱0.00</span>
-          <span class="cap num" style="color:var(--danger)"><i data-lucide="triangle-alert" class="s14"></i> Short by ₱991.23 on Fri, Jan 15</span>
-        </div>
-        <div class="v-card" style="padding:16px;display:grid;gap:10px">
-          <div class="row" style="justify-content:space-between"><b>E-wallet loan</b><span class="cap">E-wallet · 3 of 12 paid</span></div>
-          <div class="v-prog-row"><div class="v-progress"><i style="width:25%"></i></div><span class="cap num">25%</span></div>
-          <span class="cap num">₱9,000.00 left · next ₱1,000.00 due Wed, Oct 28</span>
-        </div>
-        <div class="v-card" style="padding:16px;display:grid;gap:10px">
-          <div class="row" style="justify-content:space-between"><b>Phone loan</b><span class="badge ok"><i data-lucide="check" class="s14"></i>Paid off</span></div>
-          <div class="v-prog-row"><div class="v-progress"><i style="width:100%;background:var(--success)"></i></div><span class="cap num">100%</span></div>
-          <span class="cap num">₱0.00 left · 6 of 6 paid</span>
+          <span class="cap num">₱0.00 a day · 30 days left</span>
+          <span class="cap num short"><i data-lucide="triangle-alert" class="s14"></i>Short by ₱991.23 on Fri, Jan 15</span>
         </div>
       </div>
-      <p class="cap" style="margin-top:12px">Safe to spend is in the main text color, never green: it's what's left, not income. When it's short, the amount is ₱0.00 and the shortfall is red with an icon. A loan card is flat inside the Loans panel, like a budget card.</p>
+      <div class="v-card" style="margin-top:16px;overflow:hidden">
+        <div class="v-card-h" style="padding-bottom:10px"><h3>Loans</h3></div>
+        <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px;padding:0 18px 18px">
+          <div class="v-item">
+            <div class="hd"><b>E-wallet loan</b><button class="v-btn ghost icon" type="button" aria-label="More actions for E-wallet loan"><i data-lucide="ellipsis"></i></button></div>
+            <span class="cap">E-wallet · 3 of 12 paid</span>
+            <div class="v-prog-row"><div class="v-progress"><i style="width:25%"></i></div><span class="pc">25%</span></div>
+            <span class="cap num">₱9,000.00 left</span>
+            <span class="cap num">Next <b style="color:var(--foreground);font-weight:600">₱1,000.00</b> due Wed, Oct 28</span>
+          </div>
+          <div class="v-item">
+            <div class="hd"><b>Phone loan</b><span class="paid-off">Paid off</span><button class="v-btn ghost icon" type="button" aria-label="More actions for Phone loan"><i data-lucide="ellipsis"></i></button></div>
+            <span class="cap">Bank · 6 of 6 paid</span>
+            <div class="v-prog-row"><div class="v-progress"><i style="width:100%;background:var(--success)"></i></div><span class="pc">100%</span></div>
+            <span class="cap num">₱0.00 left</span>
+          </div>
+        </div>
+      </div>
+      <p class="cap" style="margin-top:12px">Safe to spend is in the main text color, never green: it's what's left, not income. Its label is body text in the muted color, with <b>View forecast</b> at the right. When it's short, the amount is ₱0.00 and the shortfall is red, weight 600, with a 14 px icon. A loan card is a flat <code>--wash</code> card inside the Loans panel, like a budget card: the name with its ⋯ menu, the account and payments under it, the bar, what's left and the next payment. An overdue next payment is red with the icon, like the shortfall.</p>
     </div>
 
     <h3 class="sub">Card spending levels <span class="phase">Phase 4</span></h3>
     <div class="preview">
-      <div class="v-card" style="padding:16px;display:grid;gap:10px">
-        <div class="row" style="justify-content:space-between"><b>Credit card</b><span class="cap num">Available ₱10,000.00 · Due Dec 5 · <span>Soft level</span></span></div>
-        <div class="row" style="justify-content:space-between"><b>Credit card</b><span class="cap num">Available ₱10,000.00 · Due Dec 5 · <span style="color:var(--warning)"><i data-lucide="triangle-alert" class="s14"></i> Mid level</span></span></div>
-        <div class="row" style="justify-content:space-between"><b>Credit card</b><span class="cap num">Available ₱10,000.00 · Due Dec 5 · <span style="color:var(--danger)"><i data-lucide="triangle-alert" class="s14"></i> Hard level</span></span></div>
+      <div class="v-card" style="overflow:hidden">
+        <div class="v-acct" style="border-top:0"><span class="ico"><i data-lucide="credit-card"></i></span><div><span>Credit card</span><div class="sub num">Available ₱6,760.00 · Due Dec 5 · <span class="lvl">Soft level</span></div></div><span class="money">₱3,240.00 owed</span></div>
+        <div class="v-acct"><span class="ico"><i data-lucide="credit-card"></i></span><div><span>Credit card</span><div class="sub num">Available ₱5,800.00 · Due Dec 5 · <span class="lvl" style="color:var(--warning)"><i data-lucide="triangle-alert" class="s14"></i>Mid level</span></div></div><span class="money">₱4,200.00 owed</span></div>
+        <div class="v-acct"><span class="ico"><i data-lucide="credit-card"></i></span><div><span>Credit card</span><div class="sub num">Available ₱4,880.00 · Due Dec 5 · <span class="lvl" style="color:var(--danger)"><i data-lucide="triangle-alert" class="s14"></i>Hard level</span></div></div><span class="money">₱5,120.00 owed</span></div>
       </div>
       <p class="cap" style="margin-top:12px">The level a card's spending has reached this statement cycle, after its row's due date in the Accounts list and the dashboard. Mid and hard carry an icon, so it never relies on color alone. Nothing shows below the soft level. On the card's details it reads "Past your ₱3,000.00 soft level", or "Reached your …" at exactly the level.</p>
     </div>
@@ -545,23 +591,23 @@ pre.code { margin: 0; background: var(--surface); border: 1px solid var(--border
         <div class="v-card" style="padding:16px 20px;display:grid;grid-template-columns:280px minmax(0,1fr);gap:24px;align-items:center">
           <svg class="v-hex" data-stats="72,100,48,40,22,90" data-prev="66,100,58,37,20,85" role="img" aria-label="Stats: Cashflow 72, Bills 100, Card 48, Debt 40, Savings 22, Habit 90"></svg>
           <div class="v-scores" style="grid-template-columns:minmax(0,1fr)">
-            <div class="r" style="grid-template-columns:64px 30px 44px"><span>Cashflow</span><b>72</b><span class="pct good">▲ 6</span></div>
-            <div class="r" style="grid-template-columns:64px 30px 44px"><span>Bills</span><b>100</b><span class="pct none">—</span></div>
-            <div class="r" style="grid-template-columns:64px 30px 44px"><span>Card</span><b>48</b><span class="pct bad">▼ 10</span></div>
-            <div class="r" style="grid-template-columns:64px 30px 44px"><span>Debt</span><b>40</b><span class="pct good">▲ 3</span></div>
-            <div class="r" style="grid-template-columns:64px 30px 44px"><span>Savings</span><b>22</b><span class="pct good">▲ 2</span></div>
-            <div class="r" style="grid-template-columns:64px 30px 44px"><span>Habit</span><b>90</b><span class="pct good">▲ 5</span></div>
+            <div class="r" style="grid-template-columns:76px 36px 48px"><span>Cashflow</span><b>72</b><span class="pct good">▲ 6</span></div>
+            <div class="r" style="grid-template-columns:76px 36px 48px"><span>Bills</span><b>100</b><span class="pct none">—</span></div>
+            <div class="r" style="grid-template-columns:76px 36px 48px"><span>Card</span><b>48</b><span class="pct bad">▼ 10</span></div>
+            <div class="r" style="grid-template-columns:76px 36px 48px"><span>Debt</span><b>40</b><span class="pct good">▲ 3</span></div>
+            <div class="r" style="grid-template-columns:76px 36px 48px"><span>Savings</span><b>22</b><span class="pct good">▲ 2</span></div>
+            <div class="r" style="grid-template-columns:76px 36px 48px"><span>Habit</span><b>90</b><span class="pct good">▲ 5</span></div>
           </div>
         </div>
         <div class="v-card" style="padding:16px 20px;display:grid;grid-template-columns:280px minmax(0,1fr);gap:24px;align-items:center">
           <svg class="v-hex" data-stats="72,100,-,40,22,90" role="img" aria-label="Stats: Cashflow 72, Bills 100, Card none, Debt 40, Savings 22, Habit 90"></svg>
           <div class="v-scores" style="grid-template-columns:minmax(0,1fr)">
-            <div class="r" style="grid-template-columns:64px 30px"><span>Cashflow</span><b>72</b></div>
-            <div class="r" style="grid-template-columns:64px 30px"><span>Bills</span><b>100</b></div>
-            <div class="r" style="grid-template-columns:64px 30px"><span>Card</span><b class="muted">—</b></div>
-            <div class="r" style="grid-template-columns:64px 30px"><span>Debt</span><b>40</b></div>
-            <div class="r" style="grid-template-columns:64px 30px"><span>Savings</span><b>22</b></div>
-            <div class="r" style="grid-template-columns:64px 30px"><span>Habit</span><b>90</b></div>
+            <div class="r" style="grid-template-columns:76px 36px"><span>Cashflow</span><b>72</b></div>
+            <div class="r" style="grid-template-columns:76px 36px"><span>Bills</span><b>100</b></div>
+            <div class="r" style="grid-template-columns:76px 36px"><span>Card</span><b class="muted">—</b></div>
+            <div class="r" style="grid-template-columns:76px 36px"><span>Debt</span><b>40</b></div>
+            <div class="r" style="grid-template-columns:76px 36px"><span>Savings</span><b>22</b></div>
+            <div class="r" style="grid-template-columns:76px 36px"><span>Habit</span><b>90</b></div>
           </div>
         </div>
       </div>
@@ -595,7 +641,7 @@ pre.code { margin: 0; background: var(--surface); border: 1px solid var(--border
     <h3 class="sub"><code>FocusRows</code></h3>
     <div class="pair" style="grid-template-columns:minmax(0,1fr)">
       <div class="aurora theme-light"><p class="preview-label"><span>Light</span></p>
-        <div class="v-card" style="padding:4px 20px">
+        <div class="v-card" style="padding:12px 18px">
           <div class="v-focus flat">
             <div class="fr"><i data-lucide="target"></i><span class="txt">This week's focus: Pay E-wallet loan by Fri, Nov 20 <span class="muted">· paid Nov 18</span></span></div>
             <div class="fr"><i data-lucide="target"></i><span class="txt">This week's focus: Log on at least 5 days this week <span class="muted">· 3 days so far</span></span></div>
@@ -620,38 +666,42 @@ pre.code { margin: 0; background: var(--surface); border: 1px solid var(--border
 
     <h3 class="sub">Banners and toasts</h3>
     <div class="preview stack">
-      <div class="v-banner warning"><i data-lucide="credit-card" class="s20"></i><div class="msg">Credit card payment due in 3 days: ₱640.00 owed</div><button class="v-btn secondary sm" type="button">Pay bill</button></div>
-      <div class="v-banner info"><i data-lucide="repeat" class="s20"></i><div class="msg">2 recurring transactions are due.</div><button class="v-btn secondary sm" type="button">Review</button></div>
-      <div class="v-banner warning"><i data-lucide="calendar-clock" class="s20"></i><div class="msg">E-wallet loan: ₱1,000.00 due Wed, Oct 28<div class="cap">E-wallet has ₱150.00. Move ₱850.00 there first.</div></div><button class="v-btn secondary sm" type="button">Pay</button><span class="phase">P4</span></div>
-      <div class="v-banner danger"><i data-lucide="octagon-alert" class="s20"></i><div class="msg">E-wallet loan: ₱1,000.00 overdue since Mon, Oct 26, and 1 more overdue</div><button class="v-btn secondary sm" type="button">Pay</button><span class="phase">P4</span></div>
-      <div class="row" style="justify-content:flex-end">
+      <div class="v-card v-banners">
+        <div class="v-banner danger"><i data-lucide="octagon-alert"></i><div class="msg">E-wallet loan: <span class="money">₱1,000.00</span> overdue since Mon, Oct 26, and 1 more overdue</div><button class="v-btn secondary sm" type="button">Pay</button></div>
+        <div class="v-banner warning"><i data-lucide="calendar-clock"></i><div class="msg">E-wallet loan: <span class="money">₱1,000.00</span> due Wed, Oct 28<div class="cap">E-wallet has <span class="money">₱150.00</span>. Move <span class="money">₱850.00</span> there first.</div></div><button class="v-btn secondary sm" type="button">Pay</button></div>
+        <div class="v-banner warning"><i data-lucide="credit-card"></i><div class="msg">Credit card payment due in 3 days: <span class="money">₱640.00 owed</span></div><button class="v-btn secondary sm" type="button">Pay bill</button></div>
+        <div class="v-banner info"><i data-lucide="repeat"></i><div class="msg">2 recurring transactions are due.</div><button class="v-btn secondary sm" type="button">Review</button></div>
+      </div>
+      <div class="row" style="justify-content:flex-end;align-items:flex-end">
         <div class="v-toast"><i data-lucide="circle-check"></i><span class="msg">Saved</span></div>
         <div class="v-toast"><i data-lucide="triangle-alert" style="color:var(--warning)"></i><span class="msg">Credit card: ₱3,240.00 this cycle, past your ₱3,000.00 soft level.</span></div>
-        <div class="v-toast error"><i data-lucide="circle-alert"></i><span class="msg">Couldn't save. The database is busy, try again.</span><button class="v-btn ghost icon" type="button" aria-label="Close"><i data-lucide="x"></i></button></div>
-        <div class="v-toast action"><i data-lucide="circle-check"></i><span class="msg">Backup saved as jobertsvault-2026-10-26_0930.db</span><button class="v-btn ghost icon" type="button" aria-label="Close"><i data-lucide="x"></i></button><button class="v-btn ghost sm act" type="button">Open folder</button></div>
+        <div class="v-toast error"><i data-lucide="circle-alert"></i><span class="msg">Couldn't save. The database is busy, try again.</span><button class="x" type="button" aria-label="Close"><i data-lucide="x"></i></button></div>
+        <div class="v-toast action"><i data-lucide="circle-check"></i><span class="msg">Backup saved as jobertsvault-2026-10-26_0930.db</span><button class="x" type="button" aria-label="Close"><i data-lucide="x"></i></button><button class="v-btn ghost sm act" type="button">Open folder</button></div>
       </div>
-      <span class="cap">Banners are panel glass tinted with their meaning color. Toasts are raised glass, appear bottom-right and close after 4 s. A warning (a card spending level reached) stays 8 s. Error toasts, and a toast with an action, stay until closed: the action sits under the sentence, so the sentence keeps the toast's width, and ✕ is at the top right. A failed check-in Finish's error toast sits bottom centre, so it never covers Finish.</span>
+      <span class="cap">The app's banners always sit inside a panel: on the dashboard they share one Level 1 panel, 6 px in and 6 px apart, as flat rows tinted with their meaning color and no border, so however many show they blur once. Each has a 16 px icon, the message (amounts in weight 600), an optional second line in small text and a <code>secondary</code> <code>sm</code> button. Toasts are raised glass, 356 px wide, and close after 4 s; a warning (a card spending level reached) stays 8 s. Error toasts, and a toast with an action, stay until closed with their 24 px ✕: the action sits under the sentence, so the sentence keeps the toast's width. They open bottom right, or bottom centre while the check-in is on screen, so none covers Finish.</span>
     </div>
 
     <h3 class="sub">Dialog</h3>
     <div class="preview backdrop">
       <div class="v-dialog confirm">
-        <div class="v-dialog-h"><h3>Archive Old Wallet?</h3></div>
-        <div class="v-dialog-b"><p style="margin:0">Old Wallet still has <span class="money">₱45.00</span>. Archived accounts still count toward your net balance.</p></div>
+        <div class="v-dialog-h"><h3>Archive Old Wallet?</h3><button class="v-btn ghost icon" type="button" aria-label="Close"><i data-lucide="x"></i></button></div>
+        <p class="v-dialog-d">Old Wallet still has <span class="money">₱45.00</span>. Archived accounts still count toward your net balance.</p>
         <div class="v-dialog-f"><button class="v-btn secondary" type="button">Cancel</button><button class="v-btn primary" type="button">Archive anyway</button></div>
       </div>
     </div>
-    <p class="cap" style="margin-top:8px">Dialogs are raised glass with 24 px corners. The app behind them dims (<code>--overlay</code>) and gets a light 6 px blur. They fade in while growing from 98% to full size, in 180 ms.</p>
+    <p class="cap" style="margin-top:8px">Dialogs are raised glass with 24 px corners, and a ✕ at the top right, last in the Tab order. A confirmation's sentence is in the muted color. The app behind them dims (<code>--overlay</code>) and gets a light 6 px blur. They fade in while growing from 98% to full size, in 180 ms.</p>
 
     <h3 class="sub">Empty state and loading skeleton</h3>
     <div class="grid g2">
       <div class="preview on-surface">
-        <div class="v-empty"><i data-lucide="receipt" class="s24"></i><b>No transactions yet</b><span class="muted">Press <span class="kbd">Ctrl</span> <span class="kbd">N</span> to add your first one.</span><button class="v-btn primary" type="button"><i data-lucide="plus"></i> Add transaction</button></div>
+        <div class="v-empty"><i data-lucide="receipt-text" class="s24"></i><span>No transactions yet. Press Ctrl+N to add your first one.</span><button class="v-btn primary" type="button"><i data-lucide="plus"></i> Add transaction</button></div>
       </div>
-      <div class="preview on-surface stack" style="align-content:center">
-        <div class="row"><div class="skel" style="width:32px;height:32px;border-radius:10px"></div><div class="stack" style="gap:6px;flex:1"><div class="skel" style="width:40%"></div><div class="skel" style="width:25%;height:10px"></div></div><div class="skel" style="width:70px"></div></div>
-        <div class="row"><div class="skel" style="width:32px;height:32px;border-radius:10px"></div><div class="stack" style="gap:6px;flex:1"><div class="skel" style="width:55%"></div><div class="skel" style="width:30%;height:10px"></div></div><div class="skel" style="width:60px"></div></div>
-        <span class="muted cap">Skeletons appear only if loading takes over 150 ms, and they don't shimmer.</span>
+      <div class="preview stack" style="align-content:center">
+        <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px">
+          <div class="v-card" style="padding:20px;display:grid;gap:10px"><div class="skel" style="width:96px;height:20px"></div><div class="skel" style="width:176px;height:36px"></div><div class="skel" style="width:128px"></div></div>
+          <div class="v-card" style="padding:20px;display:grid;gap:10px"><div class="skel" style="width:96px;height:20px"></div><div class="skel" style="width:176px;height:36px"></div><div class="skel" style="width:128px"></div></div>
+        </div>
+        <span class="cap">The dashboard's stat cards while loading: flat <code>--wash</code> blocks with 10 px corners, the size of what they stand for. They appear only if loading takes over 150 ms, and they don't shimmer.</span>
       </div>
     </div>
   </section>
@@ -795,13 +845,11 @@ pre.code { margin: 0; background: var(--surface); border: 1px solid var(--border
   }).join("");
 
   var cal = document.getElementById("cal");
-  var html = '<div class="hd"><button class="v-btn ghost icon" type="button" aria-label="Previous month"><i data-lucide="chevron-left"></i></button><span>October 2026</span><button class="v-btn ghost icon" type="button" aria-label="Next month"><i data-lucide="chevron-right"></i></button></div><div class="g">';
+  var html = '<div class="hd"><span>October 2026</span><button class="v-btn ghost icon" type="button" aria-label="Previous month"><i data-lucide="chevron-left"></i></button><button class="v-btn ghost icon" type="button" aria-label="Next month"><i data-lucide="chevron-right"></i></button></div><div class="g">';
   ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].forEach(function (d) { html += '<span class="dow">' + d + '</span>'; });
-  var start = new Date(2026, 8, 28);
-  for (var i = 0; i < 35; i++) {
-    var d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
-    html += '<span class="d' + (d.getMonth() !== 9 ? " out" : "") + (d.getMonth() === 9 && d.getDate() === 26 ? " sel" : "") + '">' + d.getDate() + '</span>';
-  }
+  // October 2026 starts on a Thursday; days outside the month are left blank, as in the app
+  for (var i = 0; i < 3; i++) html += '<span></span>';
+  for (var day = 1; day <= 31; day++) html += '<span class="d' + (day === 26 ? " sel" : "") + '">' + day + '</span>';
   cal.innerHTML = html + '</div>';
 })();
 </script>

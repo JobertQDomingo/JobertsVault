@@ -259,18 +259,18 @@ svg.lucide { width: 16px; height: 16px; flex: none; }
 /* The period bar is its own small glass toolbar */
 .v-period { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; padding: 6px; border-radius: 16px; width: fit-content; max-width: 100%; }
 .v-period .nav { display: flex; align-items: center; gap: 4px; }
-.v-period .label { min-width: 150px; text-align: center; font-weight: 600; }
+.v-period .label { min-width: 200px; text-align: center; font-weight: 600; }
 .v-toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px; border-radius: 16px; width: fit-content; max-width: 100%; }
 
 .v-card { border-radius: 20px; }
 .v-card-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 16px 18px 6px; }
 .v-card-h h3 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; }
-.v-link { color: var(--primary); font-weight: 600; font-size: 13px; text-decoration: none; white-space: nowrap; }
+.v-link { color: var(--primary); font-weight: 600; text-decoration: none; white-space: nowrap; }
 
-.v-stat { padding: 18px 20px; display: grid; gap: 6px; }
+.v-stat { padding: 20px; display: grid; gap: 6px; }
 .v-stat.net { background: color-mix(in srgb, var(--primary) 12%, var(--glass)); }
-.v-stat .lab { color: var(--muted-foreground); font-weight: 600; font-size: 13px; display: flex; gap: 6px; align-items: center; }
-.v-stat .chg { font-size: 12px; line-height: 16px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.v-stat .lab { color: var(--muted-foreground); font-weight: 600; display: flex; gap: 6px; align-items: center; }
+.v-stat .chg { font-size: 12px; line-height: 16px; display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; }
 .pct { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .pct.good { color: var(--income); } .pct.bad { color: var(--expense); } .pct.none { color: var(--muted-foreground); }
 
@@ -280,12 +280,13 @@ svg.lucide { width: 16px; height: 16px; flex: none; }
 .chip.xfer { --c: var(--transfer); }
 .chip-name { display: inline-flex; align-items: center; gap: 8px; }
 
-.v-day { display: flex; justify-content: space-between; padding: 10px 18px 6px; font-size: 12px; font-weight: 600; color: var(--muted-foreground); }
+.v-day { display: flex; justify-content: space-between; padding: 12px 18px 6px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--muted-foreground); }
 .v-row { display: grid; grid-template-columns: 32px minmax(0, 1fr) 170px 120px 72px; gap: 12px; align-items: center; min-height: 52px; padding: 6px 18px; border-top: 1px solid var(--hairline); }
 .v-row.compact { grid-template-columns: 32px minmax(0, 1fr) auto; }
 .v-row .what { min-width: 0; }
 .v-row .what b { font-weight: 600; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .v-row .what span { color: var(--muted-foreground); font-size: 12px; line-height: 16px; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v-row .line { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* the dashboard's one-line "Category · payee" */
 .v-row .acct { color: var(--muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .v-row .amt { text-align: right; }
 .v-row .acts { display: flex; gap: 2px; justify-content: flex-end; opacity: 0; }
@@ -305,9 +306,11 @@ svg.lucide { width: 16px; height: 16px; flex: none; }
 .v-progress.neutral > i { background: var(--muted-foreground); }
 .v-prog-row { display: flex; align-items: center; gap: 10px; }
 
-.v-banner { --c: var(--primary); --bg: var(--c); --mix: 14%; display: flex; gap: 10px; align-items: center; padding: 10px 14px; border-radius: 16px; flex-wrap: wrap; background: color-mix(in srgb, var(--bg) var(--mix), var(--glass)); border-color: color-mix(in srgb, var(--bg) 35%, var(--edge)); }
-.v-banner > svg.lucide { color: var(--c); }
+.v-banner { --c: var(--primary); --bg: var(--c); --mix: 14%; display: flex; gap: 12px; align-items: center; padding: 10px 10px 10px 16px; border-radius: 16px; flex-wrap: wrap; background: color-mix(in srgb, var(--bg) var(--mix), var(--glass)); border-color: color-mix(in srgb, var(--bg) 35%, var(--edge)); }
+/* The app's banner icon is 16 px, whatever size the markup asks for */
+.v-banner > svg.lucide { color: var(--c); width: 16px; height: 16px; }
 .v-banner .msg { flex: 1 1 200px; min-width: 0; }
+.v-banner .msg .cap { color: var(--foreground); } /* the second line is small text in the main color */
 .v-banner.warning { --c: var(--warning); } .v-banner.danger { --c: var(--danger); --bg: var(--danger-banner); --mix: var(--danger-banner-mix); }
 /* The dashboard's banners share one panel as flat rows that keep their tint (PERF-01, DESIGN_SYSTEM §9.1) */
 .v-banners { display: grid; gap: 6px; padding: 6px; }
@@ -315,7 +318,11 @@ svg.lucide { width: 16px; height: 16px; flex: none; }
 /* After .v-banner, so Windows' setting beats its translucent background */
 @media (prefers-reduced-transparency: reduce) { .v-banner { background: color-mix(in srgb, var(--bg) var(--mix), var(--glass-solid)); } } .v-banner.info { --c: var(--primary); }
 
-.v-toast { display: flex; gap: 10px; align-items: center; padding: 10px 12px 10px 14px; border-radius: 16px; max-width: 380px; }
+.v-toast { display: flex; gap: 10px; align-items: center; padding: 10px 12px 10px 14px; border-radius: 16px; width: 356px; max-width: 100%; }
+/* ✕ is a 24 px square with a 14 px icon, not a 32 px icon button */
+.v-toast .x { display: grid; place-items: center; width: 24px; height: 24px; flex: none; border: 0; padding: 0; border-radius: 10px; background: none; color: var(--muted-foreground); cursor: pointer; }
+.v-toast .x:hover { background: var(--wash); color: var(--foreground); }
+.v-toast .x svg.lucide { width: 14px; height: 14px; }
 .v-toast > svg.lucide:first-child { color: var(--success); }
 .v-toast.error > svg.lucide:first-child { color: var(--danger); }
 .v-toast .msg { flex: 1; min-width: 0; }
@@ -326,6 +333,8 @@ svg.lucide { width: 16px; height: 16px; flex: none; }
 .v-dialog { border-radius: 24px; width: 480px; max-width: 100%; }
 .v-dialog.confirm { width: 400px; }
 .v-dialog-h { display: flex; justify-content: space-between; align-items: center; padding: 18px 22px 8px; gap: 8px; }
+.v-dialog-h > .v-btn.icon:last-child { margin-right: -6px; } /* every dialog's ✕ sits 16 px from its top and right */
+.v-dialog-d { margin: 0; padding: 8px 22px; color: var(--muted-foreground); } /* a confirmation's sentence */
 .v-dialog-h h3 { margin: 0; font-size: 18px; line-height: 28px; font-weight: 600; }
 .v-dialog-b { padding: 8px 22px 4px; display: grid; gap: 12px; }
 .v-dialog-f { display: flex; justify-content: flex-end; gap: 8px; padding: 16px 22px 20px; flex-wrap: wrap; }
@@ -344,7 +353,7 @@ svg.lucide { width: 16px; height: 16px; flex: none; }
 
 .v-empty { display: grid; justify-items: center; gap: 10px; text-align: center; padding: 32px 16px; }
 .v-empty > svg.lucide { color: var(--muted-foreground); }
-.skel { background: var(--wash); border-radius: 6px; height: 12px; }
+.skel { background: var(--wash); border-radius: 10px; height: 16px; }
 
 .v-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--hairline); overflow-x: auto; }
 .v-tabs span { padding: 10px 12px; color: var(--muted-foreground); border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
@@ -377,7 +386,13 @@ svg.lucide { width: 16px; height: 16px; flex: none; }
 .cols.c2e { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
 /* ---------- Phase 5: the check-in and the Vault level (DESIGN_SYSTEM §9.2) ---------- */
-.v-flat { background: var(--wash); border-radius: 12px; padding: 14px 16px; display: grid; gap: 6px; align-content: start; }
+.v-flat { background: var(--wash); border-radius: 12px; padding: 16px; display: grid; gap: 8px; align-content: start; }
+/* A budget's or a loan's card: flat inside its panel, its name row 32 px tall for the ⋯ button */
+.v-item { position: relative; display: grid; gap: 10px; align-content: start; background: var(--wash); border-radius: 12px; padding: 12px 16px 16px; }
+.v-item .hd { display: flex; align-items: center; gap: 8px; min-height: 32px; }
+.v-item .hd > b { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v-item .hd > .v-btn { margin-right: -8px; }
+.v-item .hd + .cap { margin-top: -8px; }
 .v-flat h3 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; }
 .v-flat .ico { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; background: var(--wash); color: var(--muted-foreground); }
 
@@ -390,6 +405,7 @@ svg.lucide { width: 16px; height: 16px; flex: none; }
 .v-steps .dot.done { background: var(--primary); box-shadow: none; }
 .v-steps .dot.now { width: 14px; height: 14px; border: 2px solid var(--primary); background: radial-gradient(circle, var(--primary) 3px, transparent 3.5px); box-shadow: none; }
 .v-steps .line { width: 24px; height: 2px; background: var(--wash); flex: none; }
+.v-steps .cap { color: var(--foreground); } /* "Step 3 of 6 · Card" is small text in the main color */
 
 /* StatHexagon */
 svg.v-hex { width: 280px; height: 280px; flex: none; overflow: visible; }
@@ -417,15 +433,12 @@ svg.v-trend polyline { fill: none; stroke: var(--primary); stroke-width: 1.5; st
 .lv-chip .track { stroke: var(--hairline); }
 .lv-chip .arc { stroke: var(--primary); stroke-linecap: round; }
 .lv-chip.on { border-radius: 50%; background: color-mix(in srgb, var(--primary) 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 22%, transparent); }
-/* The level-up moment (§10): grows from 80% to 110% and settles over 600 ms while a soft glow fades */
-@keyframes lv-up { 0% { transform: scale(0.8); } 55% { transform: scale(1.1); } 100% { transform: scale(1); } }
-@keyframes lv-glow { from { opacity: 1; } to { opacity: 0; } }
-.lv-hex.up, .lv-hex.glow { overflow: visible; }
+/* The level-up moment (§10): grows from 80% to 110% and settles over 600 ms while a 12 px --primary
+   drop-shadow fades, as the app's animate-level-up does (a filter, never backdrop-filter) */
+@keyframes lv-up { 0% { transform: scale(0.8); filter: drop-shadow(0 0 12px var(--primary)); } 60% { transform: scale(1.1); } 100% { transform: scale(1); filter: drop-shadow(0 0 0 transparent); } }
 .lv-hex.up { animation: lv-up 600ms ease-out both; }
-.lv-hex.up::before, .lv-hex.glow::before { content: ""; position: absolute; inset: -16px; z-index: -1; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--primary) 45%, transparent) 0%, transparent 70%); }
-.lv-hex.up::before { animation: lv-glow 600ms ease-out both; }
-.lv-hex.glow { transform: scale(0.8); }
-@media (prefers-reduced-motion: reduce) { .lv-hex.up, .lv-hex.up::before { animation: none; } .lv-hex.up::before { opacity: 0; } }
+.lv-hex.glow { transform: scale(0.8); filter: drop-shadow(0 0 12px var(--primary)); }
+@media (prefers-reduced-motion: reduce) { .lv-hex.up { animation: none; } }
 
 /* LevelPath: nodes 64 px apart, joined by a line that is --primary up to the current level */
 .lv-path { display: flex; }
@@ -438,7 +451,9 @@ svg.v-trend polyline { fill: none; stroke: var(--primary); stroke-width: 1.5; st
 .lv-path .now .node { box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 25%, transparent); }
 .lv-path .no { font-size: 12px; line-height: 16px; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
 .lv-path .now .no { color: var(--foreground); font-weight: 600; }
-.lv-path .n:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+/* The node takes the focus ring: 3 px of --ring at 40% */
+.lv-path .n:focus-visible { outline: none; }
+.lv-path .n:focus-visible .node { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 40%, transparent); }
 .lv-check { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .lv-check li { display: flex; gap: 8px; align-items: center; }
 .lv-check .met { color: var(--success); } .lv-check .unmet { color: var(--muted-foreground); }
@@ -451,11 +466,17 @@ svg.v-trend polyline { fill: none; stroke: var(--primary); stroke-width: 1.5; st
 .v-focus .fr > svg.lucide { color: var(--primary); }
 .v-focus .txt { flex: 1 1 0; min-width: 0; }
 .v-focus .fr .v-progress { flex: none; width: 160px; }
-.v-focus .pc { width: 40px; text-align: right; font-size: 12px; line-height: 16px; font-variant-numeric: tabular-nums; }
-/* Flat inside a panel (the Level screen, the check-in): a cap's bar sits under its sentence */
-.v-focus.flat .fr { padding: 10px 0; }
-.v-focus.flat .fr .txt { flex-basis: calc(100% - 26px); }
-.v-focus.flat .fr .v-progress { flex: 1; margin-left: 26px; }
+.v-focus .pc { width: 40px; text-align: right; font-size: 12px; line-height: 16px; font-variant-numeric: tabular-nums; color: var(--muted-foreground); }
+/* Flat inside a panel (the dashboard's Safe to spend card, the Level screen, the check-in): the target
+   sits by the sentence's first line, 8 px from it, and a cap's bar sits 8 px under the sentence, in
+   line with its text. The first row has no space above and the last none below. */
+.v-focus.flat .fr { padding: 10px 0; gap: 8px; align-items: flex-start; min-height: 0; }
+.v-focus.flat .fr:first-child { padding-top: 0; }
+.v-focus.flat .fr:last-child { padding-bottom: 0; }
+.v-focus.flat .fr > svg.lucide { margin-top: 4px; }
+.v-focus.flat .fr .txt { flex-basis: calc(100% - 24px); }
+.v-focus.flat .fr .v-progress { flex: 1; margin: 4px 0 0 24px; }
+.v-focus.flat .fr .pc { margin-left: 2px; }
 .focus-record { display: flex; gap: 4px; align-items: center; }
 .focus-record .kept { color: var(--success); } .focus-record .missed { color: var(--danger); }
 
@@ -467,7 +488,7 @@ svg.v-trend polyline { fill: none; stroke: var(--primary); stroke-width: 1.5; st
 .v-offer.on { border-color: var(--primary); }
 .v-offer.on .tick { background: var(--primary); border-color: var(--primary); color: var(--primary-foreground); }
 .v-offer.on .tick svg.lucide { visibility: visible; }
-.v-offer.is-focus { outline: 2px solid var(--ring); outline-offset: 2px; }
+.v-offer.is-focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 40%, transparent); } /* the app's ring-3 ring/40, not an outline */
 
 /* The check-in: a full-window route with no sidebar, one panel 880 px wide */
 .ci { height: 100%; display: flex; flex-direction: column; gap: 12px; padding: 12px; }
