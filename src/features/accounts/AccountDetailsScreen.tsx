@@ -227,7 +227,7 @@ function Summary({
               ].map(([label, value]) => (
                 <tr key={String(label)}>
                   <td className="text-muted-foreground">{label}</td>
-                  <td className="text-right">{value}</td>
+                  <td className="text-right tabular-nums">{value}</td>
                 </tr>
               ))}
             </tbody>

@@ -217,8 +217,40 @@ test("the Card step shows the next bill and the latest statement, in red when ov
       status.endsWith("overdue") ? "text-danger" : undefined,
     );
     expect(screen.getByText(/^Last statement/).textContent).toBe(
-      `Last statement ₱640.00 due Thu, Nov 5 · ${status}`,
+      `Last statement: ₱640.00 due Thu, Nov 5 · ${status}`,
     );
+    cleanup();
+  }
+});
+
+test("the Card step's statement line reads cleanly for a statement of nothing or one it can't know (CC-14)", async () => {
+  const card = CHECKIN.cards[0];
+  for (const [statement, text] of [
+    [
+      { amount: 0, left: 0 },
+      "Last statement: Nothing owed when it closed Tue, Oct 20",
+    ],
+    [
+      { amount: 0, left: 0, known: false },
+      "Last statement: Closed before the card was added",
+    ],
+  ] as const) {
+    renderRoute("/check-in?step=card", {
+      ...NAMES,
+      get_checkin: {
+        ...CHECKIN,
+        cards: [
+          {
+            ...card,
+            card: {
+              ...card.card!,
+              statement: { ...card.card!.statement, ...statement },
+            },
+          },
+        ],
+      },
+    });
+    expect((await screen.findByText(/^Last statement/)).textContent).toBe(text);
     cleanup();
   }
 });

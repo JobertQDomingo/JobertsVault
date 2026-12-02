@@ -482,7 +482,7 @@ export function cardStep(ctx: Ctx): Step {
             )}
           </div>
           <Muted>
-            Last statement{" "}
+            Last statement:{" "}
             <StatementText
               statement={card.statement}
               money={(amount) => money(ctx, amount)}
