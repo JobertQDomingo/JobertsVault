@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | Active |
 | **Last updated** | 2026-12-02 |
-| **Current focus** | Phase 8 · Card statements: review every doc against the shipped app (T03) |
+| **Current focus** | Phase 8 · Card statements: release `v1.2.0` with `/release` (T04, T05) |
 | **Related docs** | [PRD.md](docs/PRD.md) (requirements and IDs), [ARCHITECTURE.md](docs/ARCHITECTURE.md), [CLAUDE.md](CLAUDE.md) (definition of done) |
 
 This file is the progress tracker.
@@ -25,7 +25,7 @@ This file is the progress tracker.
 | **5 · Check-in & polish** | Review every week and month, level up for real, and be ready for daily use for years | `v1.0.0` | All P5 requirements done, and a real weekly and monthly check-in finished in the installed app | 29 / 29 |
 | **6 · Borderless window** | No Windows title bar: the app's own minimize and close, and drag areas to move the window | `v1.1.0` | All P6 requirements done, and the installed `v1.1.0` is borderless, moves and minimizes and closes from its own buttons | 3 / 3 |
 | **7 · Backlog fixes** | Never locked behind a failing check-in, toasts clear of Finish, clearer wording, and previews that match the app | `v1.1.1` | All P7 requirements done, and the installed `v1.1.1` updated itself with its data intact | 7 / 7 |
-| **8 · Card statements** | The card reminder and Pay bill follow the latest statement, never the whole amount owed | `v1.2.0` | All P8 requirements done, and the installed `v1.2.0` shows no card banner once a statement is paid | 2 / 4 |
+| **8 · Card statements** | The card reminder and Pay bill follow the latest statement, never the whole amount owed | `v1.2.0` | All P8 requirements done, and the installed `v1.2.0` shows no card banner once a statement is paid | 3 / 4 |
 
 ---
 
@@ -279,7 +279,7 @@ The owner planned it on 2026-12-02, after paying a statement in full and still s
 
 - [x] The latest statement in the backend: each card summary's `statement` and its next due date, `cardsDue` from the statement with overdue ones, Pay bill's amount from the statement, and the Bills stat's overdue cards read from the same `statement` [CC-12] [CC-13] [CC-14]
 - [x] The statement in the app: the card banners' "to pay" wording and the overdue `danger` banner, the Last statement row and overdue due date on the card's details, "Overdue since" on the account rows, the statement line on the check-in's Card step, and the `docs/design/` previews to match [CC-12] [CC-14]
-- [ ] Review every doc against the shipped app, and update any that drifted [CC-12] [CC-13] [CC-14]
+- [x] Review every doc against the shipped app, and update any that drifted [CC-12] [CC-13] [CC-14]
 - [ ] Release `v1.2.0` with `/release`, then use it in the installed app: it updated itself with its data intact, the paid Maribank Credit statement shows as Paid with no card banner, and Pay bill fills in the amount owed
 
 ---
