@@ -340,7 +340,6 @@ svg.lucide { width: 16px; height: 16px; flex: none; }
 .v-dialog-f { display: flex; justify-content: flex-end; gap: 8px; padding: 16px 22px 20px; flex-wrap: wrap; }
 .v-dialog-f .left { margin-right: auto; }
 .form-row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; align-items: center; }
-.form-row .v-label { font-size: 13px; }
 /* Behind a dialog the app dims; in the real app it is blurred as well */
 .backdrop { padding: 32px 16px; display: flex; justify-content: center; gap: 24px; flex-wrap: wrap; align-items: flex-start; box-shadow: inset 0 0 0 9999px var(--overlay); }
 .backdrop > * { min-width: 0; max-width: 100%; }
@@ -362,7 +361,7 @@ svg.lucide { width: 16px; height: 16px; flex: none; }
 /* App shell: floating glass panels over the aurora */
 .v-shell { display: grid; grid-template-columns: 228px minmax(0, 1fr); gap: 12px; padding: 12px; min-height: 640px; }
 .v-side { border-radius: 20px; padding: 14px 10px; display: flex; flex-direction: column; gap: 2px; }
-.v-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; padding: 4px 8px 16px; letter-spacing: -0.01em; }
+.v-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; padding: 4px 8px 14px; letter-spacing: -0.01em; } /* + the sidebar's 2 px gap: the first item starts 16 px under the chip row, as in the app */
 .v-brand .mark { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; background: var(--primary); color: var(--primary-foreground); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 6px 14px color-mix(in srgb, var(--primary) 35%, transparent); }
 .v-nav { display: flex; align-items: center; gap: 10px; height: 38px; padding: 0 10px; border-radius: 12px; color: var(--muted-foreground); }
 .v-nav.on { background: color-mix(in srgb, var(--primary) 14%, transparent); color: var(--primary); font-weight: 600; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 22%, transparent); }
@@ -441,9 +440,9 @@ svg.v-trend polyline { fill: none; stroke: var(--primary); stroke-width: 1.5; st
 @media (prefers-reduced-motion: reduce) { .lv-hex.up { animation: none; } }
 
 /* LevelPath: nodes 64 px apart, joined by a line that is --primary up to the current level */
-.lv-path { display: flex; }
-.lv-path .n { width: 64px; flex: none; display: grid; justify-items: center; gap: 6px; position: relative; border-radius: 8px; }
-.lv-path .n + .n::before { content: ""; position: absolute; top: 9px; left: -22px; width: 44px; height: 2px; background: var(--wash); }
+.lv-path { display: flex; gap: 44px; } /* as the app's LevelPath: 20 px nodes, 44 px apart */
+.lv-path .n { width: 20px; flex: none; display: grid; justify-items: center; gap: 6px; position: relative; border-radius: 8px; }
+.lv-path .n + .n::before { content: ""; position: absolute; top: 9px; left: -44px; width: 44px; height: 2px; background: var(--wash); }
 .lv-path .n.on + .n.on::before { background: var(--primary); box-shadow: none; }
 .lv-path .node { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: var(--wash); color: var(--muted-foreground); }
 .lv-path .node svg.lucide { width: 12px; height: 12px; }

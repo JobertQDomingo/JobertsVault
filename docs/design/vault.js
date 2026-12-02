@@ -108,7 +108,9 @@
       if (svg.hasAttribute("data-prev")) svg.appendChild(svgEl("polygon", { points: poly(prev), class: "prev" }));
       svg.appendChild(svgEl("polygon", { points: poly(now), class: "now" }));
       keep.forEach(function (i, k) {
-        var p = pt(k, 118), t = svgEl("text", { x: p[0].toFixed(1), y: (p[1] + 4).toFixed(1), "text-anchor": Math.abs(p[0] - cx) < 4 ? "middle" : p[0] > cx ? "start" : "end" });
+        // As Recharts: 8 px outside the grid; a top label sits on the point, a bottom one hangs from it, a side one centres on it
+        var p = pt(k, 104 / 0.96), mid = Math.abs(p[0] - cx) < 4;
+        var t = svgEl("text", { x: p[0].toFixed(1), y: p[1].toFixed(1), dy: mid ? (p[1] < cy ? "0" : "0.71em") : "0.355em", "text-anchor": mid ? "middle" : p[0] > cx ? "start" : "end" });
         t.textContent = STATS[i]; svg.appendChild(t);
       });
     });

@@ -8,10 +8,10 @@
 /* Layout: one reading column with a sticky section bar; each screen is a full-width app mockup at desktop size, scrolling sideways on small screens. */
 .frame-fit { overflow: hidden; border-radius: 16px; position: relative; }
 .frame-fit.real { overflow-x: auto; overflow-y: hidden; }
-.frame-fit > .preview { width: 1440px; height: 900px; transform-origin: 0 0; }
+.frame-fit > .preview { width: 1440px; height: 900px; box-sizing: content-box; transform-origin: 0 0; } /* the frame's border sits outside the 1440 × 900 window */
 .frame-fit .v-shell { height: 100%; min-height: 0 !important; }
 .frame-fit .v-main { min-height: 0; position: relative; }
-.frame-fit .v-content { flex: 1 1 auto; min-height: 0; overflow: hidden; padding: 0 4px 4px; margin: 0 -4px; }
+.frame-fit .v-content { flex: 1 1 auto; min-height: 0; overflow: hidden; padding: 0 4px 4px; margin: 0 -4px -4px; } /* room for the panels' shadows, without moving their edges */
 .frame-fit .v-main.overflows::after { content: "↓ More below: this area scrolls"; position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); font-size: 12px; padding: 4px 12px; border-radius: 999px; background: var(--glass-strong); border: 1px solid var(--edge); box-shadow: var(--shadow-raised); color: var(--muted-foreground); white-space: nowrap; }
 .mini-inner { min-width: 640px; }
 .flow { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; display: grid; gap: 12px; align-content: start; }
@@ -32,36 +32,79 @@ ol.steps li::marker { color: var(--muted-foreground); font-variant-numeric: tabu
 .v-switch.on::after { left: 16px; background: var(--primary-foreground); }
 .set-row { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 16px; align-items: center; padding: 14px 0; border-top: 1px solid var(--hairline); }
 .set-row:first-child { border-top: 0; }
-.set-row .v-label { font-size: 13px; color: var(--foreground); }
-.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted-foreground); }
+.set-row .v-label { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--foreground); }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
-.legend i.sq { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
-.legend i.ln { width: 14px; height: 2px; display: inline-block; background: var(--primary); }
-svg.chart { width: 100%; height: auto; display: block; overflow: visible; }
-svg.chart text { fill: var(--muted-foreground); font-size: 11px; font-family: var(--font-ui); }
+.legend i.sq { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.legend i.ln { width: 14px; height: 2px; border-radius: 999px; display: inline-block; background: var(--primary); }
+/* IncomeExpenseChart: title, legend, then the chart drawn at its real pixel size (so its 12 px labels don't scale) */
+.chart-card { padding: 16px 18px 12px; display: grid; gap: 8px; }
+.chart-card h3 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; }
+svg.chart { width: 100%; display: block; overflow: visible; }
+svg.chart text { fill: var(--muted-foreground); font-size: 12px; font-family: var(--font-ui); }
 svg.chart .grid-l { stroke: var(--hairline); stroke-width: 1; }
-.donut-wrap { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 20px; align-items: center; }
-.rank { display: grid; gap: 2px; }
-.rank .r { display: grid; grid-template-columns: 22px minmax(0, 1fr) 90px 52px; gap: 10px; align-items: center; padding: 5px 6px; border-radius: 4px; }
-.rank .r:hover { background: var(--wash); }
+svg.chart .zero { stroke: var(--field-edge); stroke-width: 1; }
+/* Reports' panels: 20 px in, 12 px between the header and the body */
+.rpt-card { padding: 20px; display: grid; gap: 12px; }
+.rpt-card h3 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; }
+.donut-wrap { display: flex; gap: 32px; align-items: flex-start; }
+.donut-c { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; }
+.rank { display: grid; flex: 1; min-width: 0; }
+.rank .r { display: grid; grid-template-columns: minmax(0, 1fr) 4rem 9rem; gap: 16px; align-items: center; padding: 6px 12px; border-radius: 12px; }
+.rank .r:hover { background: var(--glass-hover); }
 .rank .r .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.goal-card, .budget-card { padding: 16px; display: grid; gap: 10px; }
-.badge { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+table.cmp { text-align: right; font-size: 14px; color: var(--foreground); }
+table.cmp th { background: none; padding: 8px 12px; }
+table.cmp td { padding: 8px 12px; }
+table.cmp th { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--muted-foreground); text-align: right; }
+table.cmp td:first-child, table.cmp th:first-child { text-align: left; }
+table.cmp td { font-variant-numeric: tabular-nums; }
+table.cmp td.money { font-weight: 600; }
+table.cmp tr.tot { background: var(--wash); }
+table.cmp tr.tot td:first-child { font-weight: 600; }
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 0 8px; border-radius: 999px; font-size: 12px; line-height: 16px; font-weight: 600; white-space: nowrap; }
+.badge.payday { background: color-mix(in srgb, var(--income) var(--tint), transparent); color: var(--income); }
 .badge.ok { background: color-mix(in srgb, var(--success) var(--tint), transparent); color: var(--success); }
 .badge.auto { background: var(--wash); color: var(--muted-foreground); }
 .badge.confirm { background: color-mix(in srgb, var(--primary) var(--tint), transparent); color: var(--primary); }
 .badge.paused { background: color-mix(in srgb, var(--warning) var(--tint), transparent); color: var(--warning); }
-.rec-row { display: grid; grid-template-columns: 32px minmax(0, 1fr) 150px 110px 90px 110px; gap: 12px; align-items: center; padding: 10px 18px; border-top: 1px solid var(--hairline); }
-.due-row { display: grid; grid-template-columns: 32px minmax(0, 1fr) 110px auto; gap: 12px; align-items: center; padding: 10px 18px; border-top: 1px solid var(--hairline); }
+.v-row.compact.rec { grid-template-columns: 32px minmax(0, 1fr) auto 32px; }
+/* Dashboard rows: a budget (name, period, bar and %) and a Coming up date (two lines, no divider) */
+#dashboard .v-day { padding-bottom: 4px; } /* the dashboard's day headers are 4 px over their rows; the Transactions list's 6 */
+/* The Level screen's Stats and Focus panels: 20 px in, as the app's */
+.lv-card { padding: 20px; display: grid; gap: 12px; align-content: start; }
+.lv-card > h3 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; }
+.b-row { display: grid; grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1.25fr); gap: 12px; align-items: center; padding: 8px 18px; }
+.b-row .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.b-row .chip-name { min-width: 0; }
+.b-row .pc, .v-item .pc { width: 40px; flex: none; text-align: right; font-size: 12px; line-height: 16px; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+.up-row { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 6px 18px; }
+.up-row .what { display: grid; min-width: 0; }
+.up-row .what b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.up-row .what span { font-size: 12px; line-height: 16px; color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mf { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 18px; border-top: 1px solid var(--hairline); }
+.mf b { font-weight: 600; } .mf > div { display: grid; min-width: 0; }
+table.fc { text-align: right; font-size: 14px; color: var(--foreground); }
+table.fc th { background: none; }
+table.fc th { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--muted-foreground); text-align: right; padding: 10px 12px; }
+table.fc td { padding: 0 12px; height: 52px; font-variant-numeric: tabular-nums; }
+table.fc th:first-child, table.fc td:first-child { text-align: left; padding-left: 18px; }
+table.fc th:last-child, table.fc td:last-child { padding-right: 18px; }
+table.fc td.money { font-weight: 600; }
+table.fc .fc-w { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+table.fc tr.mv { background: var(--wash); font-size: 12px; line-height: 16px; }
+table.fc tr.mv td { height: auto; padding-top: 6px; padding-bottom: 6px; }
+table.fc tr.mv td:first-child { padding-left: 38px; }
+.due-row { display: grid; grid-template-columns: 32px minmax(0, 1fr) 110px auto; gap: 12px; align-items: center; padding: 10px 22px; border-top: 1px solid var(--hairline); }
 .first-launch { max-width: 560px; margin: 0 auto; }
 .fl-step { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; padding: 14px 0; border-top: 1px solid var(--hairline); }
 .fl-step:first-child { border-top: 0; }
 .fl-n { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 600; background: color-mix(in srgb, var(--primary) var(--tint), transparent); color: var(--primary); }
-.err-screen { display: grid; justify-items: center; text-align: center; gap: 12px; padding: 40px 24px; }
-.err-screen code { background: var(--wash); padding: 4px 8px; border-radius: 4px; font-size: 12px; overflow-wrap: anywhere; }
+.err-screen { display: grid; gap: 16px; padding: 32px; width: 560px; max-width: 100%; margin: 24px auto; }
+.err-screen code { display: block; background: var(--wash); padding: 8px 12px; border-radius: 12px; font-size: 12px; line-height: 16px; overflow-wrap: anywhere; }
 .later-note { display: flex; align-items: center; gap: 8px; }
 @media (max-width: 720px) {
-  .donut-wrap { grid-template-columns: 1fr; justify-items: center; }
+  .donut-wrap { flex-direction: column; align-items: center; }
   .donut-wrap .rank { width: 100%; }
   .set-row { grid-template-columns: 1fr; gap: 6px; }
 }
@@ -125,56 +168,63 @@ svg.chart .grid-l { stroke: var(--hairline); stroke-width: 1; }
                 <div class="v-card v-stat"><span class="lab">Expense</span><span class="display exp">−₱2,950.40</span><span class="chg later"><span class="pct good">▼ 8.0%</span><span class="muted">vs Sep 1–26</span><span class="phase">P2</span></span></div>
                 <div class="v-card v-stat net"><span class="lab">Net cashflow</span><span class="display inc">+₱1,249.60</span><span class="chg later"><span class="pct good">▲ 44.2%</span><span class="muted">vs Sep 1–26</span><span class="phase">P2</span></span></div>
               </div>
-              <div class="v-card later later-tag" style="padding:14px 16px 10px">
-                <div class="row" style="justify-content:space-between;margin-bottom:6px"><b>Income vs expense</b><span class="row" style="gap:10px"><span class="legend"><span><i class="sq" style="background:var(--income)"></i>Income</span><span><i class="sq" style="background:var(--expense)"></i>Expense</span></span><span class="phase">P2</span></span></div>
-                <svg class="chart" id="mini-chart" viewBox="0 0 680 150" role="img" aria-label="Daily income and expense for October 2026"></svg>
+              <div class="v-card later later-tag chart-card">
+                <div class="row" style="justify-content:space-between"><h3>Income vs expense</h3><span class="phase">P2</span></div>
+                <div class="legend"><span><i class="sq" style="background:var(--income)"></i>Income</span><span><i class="sq" style="background:var(--expense)"></i>Expense</span><span><i class="ln"></i>Net cashflow</span></div>
+                <svg class="chart" id="mini-chart" data-height="140" role="img" aria-label="Daily income, expense and net cashflow for October 2026"></svg>
               </div>
               <div class="cols c2">
                 <div class="v-card">
                   <div class="v-card-h"><h3>Recent transactions</h3><a class="v-link" href="#transactions">View all</a></div>
                   <div class="v-day"><span>Today</span></div>
-                  <div class="v-row compact"><span class="chip" style="--c:var(--cat-2)"><i data-lucide="shopping-cart"></i></span><div class="what"><b>Food &amp; Groceries</b><span>Market · Cash</span></div><span class="money exp">−₱85.20</span></div>
-                  <div class="v-row compact"><span class="chip xfer"><i data-lucide="arrow-left-right"></i></span><div class="what"><b>Transfer</b><span>Bank → Credit card</span></div><span class="money xfer">₱1,200.00</span></div>
+                  <div class="v-row compact"><span class="chip" style="--c:var(--cat-2)"><i data-lucide="shopping-cart"></i></span><span class="line">Food &amp; Groceries · Market</span><span class="money exp">−₱85.20</span></div>
+                  <div class="v-row compact"><span class="chip xfer"><i data-lucide="arrow-left-right"></i></span><span class="line">Bank → Credit card</span><span class="money xfer" style="display:inline-flex;gap:4px;align-items:center"><i data-lucide="arrow-left-right"></i>₱1,200.00</span></div>
                   <div class="v-day"><span>Yesterday</span></div>
-                  <div class="v-row compact"><span class="chip" style="--c:var(--cat-6)"><i data-lucide="utensils"></i></span><div class="what"><b>Dining Out</b><span>Corner Cafe · Credit card</span></div><span class="money exp">−₱12.50</span></div>
-                  <div class="v-row compact"><span class="chip" style="--c:var(--cat-12)"><i data-lucide="briefcase"></i></span><div class="what"><b>Salary</b><span>Employer · Bank</span></div><span class="money inc">+₱4,200.00</span></div>
-                  <div class="v-row compact"><span class="chip" style="--c:var(--cat-1)"><i data-lucide="car"></i></span><div class="what"><b>Transportation</b><span>Bus fare · Cash</span></div><span class="money exp">−₱20.00</span></div>
+                  <div class="v-row compact"><span class="chip" style="--c:var(--cat-6)"><i data-lucide="utensils"></i></span><span class="line">Dining Out · Corner Cafe</span><span class="money exp">−₱12.50</span></div>
+                  <div class="v-row compact"><span class="chip" style="--c:var(--cat-12)"><i data-lucide="briefcase"></i></span><span class="line">Salary · Employer</span><span class="money inc">+₱4,200.00</span></div>
+                  <div class="v-row compact"><span class="chip" style="--c:var(--cat-1)"><i data-lucide="car"></i></span><span class="line">Transportation · Bus fare</span><span class="money exp">−₱20.00</span></div>
+                  <div class="v-day"><span>Sat, Oct 24</span></div>
+                  <div class="v-row compact"><span class="chip" style="--c:var(--cat-2)"><i data-lucide="shopping-cart"></i></span><span class="line">Food &amp; Groceries · Bakery</span><span class="money exp">−₱38.20</span></div>
+                  <div class="v-day"><span>Fri, Oct 23</span></div>
+                  <div class="v-row compact"><span class="chip" style="--c:var(--cat-2)"><i data-lucide="shopping-cart"></i></span><span class="line">Food &amp; Groceries · Market</span><span class="money exp">−₱40.00</span></div>
+                  <div class="v-row compact"><span class="chip" style="--c:var(--cat-6)"><i data-lucide="utensils"></i></span><span class="line">Dining Out · Noodle House</span><span class="money exp">−₱22.30</span></div>
+                  <div class="v-row compact"><span class="chip" style="--c:var(--cat-1)"><i data-lucide="car"></i></span><span class="line">Transportation · Bus fare</span><span class="money exp">−₱10.00</span></div>
                 </div>
                 <div class="stack">
-                  <div class="v-card v-stat later later-tag">
-                    <div class="v-focus flat later later-tag" role="link" style="border-bottom:1px solid var(--hairline);margin-bottom:6px">
-                      <div class="fr"><i data-lucide="target"></i><span class="txt">This month's focus: Pay E-wallet loan by Wed, Oct 28 <span class="muted">· not paid yet</span></span><span class="phase">P5</span></div>
+                  <div class="v-card later later-tag" style="padding:0">
+                    <div class="v-focus flat later later-tag" role="link" style="padding:12px 18px;border-bottom:1px solid var(--hairline)">
+                      <div class="fr"><i data-lucide="target"></i><span class="txt">This month's focus: Pay E-wallet loan by Wed, Oct 28 <span class="muted">· not paid yet</span> <span class="phase">P5</span></span></div>
                       <div class="fr"><i data-lucide="target"></i><span class="txt num">This week's focus: Keep Food &amp; Groceries under ₱96.40 <span class="muted">· ₱85.20 so far</span></span><div class="v-progress warn"><i style="width:88.4%"></i></div><span class="pc">88%</span></div>
                     </div>
-                    <span class="lab" style="justify-content:space-between"><span>Safe to spend until Tue, Nov 24</span><span class="row" style="gap:10px"><a class="v-link" href="#forecast">View forecast</a><span class="phase">P4</span></span></span>
-                    <span class="display">₱3,508.77</span>
-                    <span class="cap num">₱116.95 a day · 30 days left</span>
-                    <span class="cap num">₱2,944.28 held back for Dec 25, 2026 – Jan 24, 2027</span>
+                    <div style="display:grid;gap:4px;padding:16px 18px">
+                      <div class="row" style="justify-content:space-between;gap:8px"><span class="muted">Safe to spend until Tue, Nov 24</span><span class="row" style="gap:10px"><a class="v-link" href="#forecast">View forecast</a><span class="phase">P4</span></span></div>
+                      <span class="display">₱3,508.77</span>
+                      <span class="cap num">₱116.95 a day · 30 days left</span>
+                      <span class="cap num">₱2,944.28 held back for Dec 25, 2026 – Jan 24, 2027</span>
+                    </div>
                   </div>
-                  <div class="v-card">
+                  <div class="v-card" style="overflow:hidden">
                     <div class="v-card-h"><h3>Accounts</h3><a class="v-link" href="#accounts">Manage</a></div>
-                    <div class="v-acct"><span class="ico"><i data-lucide="wallet"></i></span><b>Cash</b><span class="money">₱320.00</span></div>
-                    <div class="v-acct"><span class="ico"><i data-lucide="landmark"></i></span><b>Bank</b><span class="money">₱8,410.75</span></div>
-                    <div class="v-acct"><span class="ico"><i data-lucide="smartphone"></i></span><b>E-wallet</b><span class="money">₱150.00</span></div>
-                    <div class="v-acct"><span class="ico"><i data-lucide="credit-card"></i></span><div><b>Credit card</b><div class="sub">Available ₱9,360.00 · Due Nov 5</div></div><span class="money">₱640.00 owed</span></div>
-                    <div class="v-total"><span>Net balance</span><span class="money">₱8,240.75</span></div>
-                    <div class="row later later-tag cap" style="justify-content:space-between;padding:10px 18px 12px"><a class="v-link" href="#debt-free">Loans left: <span class="num">₱9,000.00</span> · debt-free Jun 28, 2027</a><span class="phase">P4</span></div>
+                    <div class="v-acct"><span class="ico"><i data-lucide="wallet"></i></span><span>Cash</span><span class="money">₱320.00</span></div>
+                    <div class="v-acct"><span class="ico"><i data-lucide="landmark"></i></span><span>Bank</span><span class="money">₱8,410.75</span></div>
+                    <div class="v-acct"><span class="ico"><i data-lucide="smartphone"></i></span><span>E-wallet</span><span class="money">₱150.00</span></div>
+                    <div class="v-acct"><span class="ico"><i data-lucide="credit-card"></i></span><div><span>Credit card</span><div class="sub">Available ₱9,360.00 · Due Nov 5</div></div><span class="money">₱640.00 owed</span></div>
+                    <div class="v-total" style="border-radius:0"><span>Net balance</span><span class="money">₱8,240.75</span></div>
+                    <div class="row later later-tag cap" style="justify-content:space-between;padding:10px 18px;border-top:1px solid var(--hairline)"><a href="#debt-free" style="color:inherit;text-decoration:none">Loans left: <b class="num" style="color:var(--foreground);font-weight:600">₱9,000.00</b> · debt-free Jun 28, 2027</a><span class="phase">P4</span></div>
                   </div>
                 </div>
               </div>
               <div class="cols c2e later">
-                <div class="v-card later-tag">
+                <div class="v-card later-tag" style="padding-bottom:8px">
                   <div class="v-card-h"><h3>Budgets</h3><span class="row" style="gap:10px"><a class="v-link" href="#budgets">Manage</a><span class="phase">P3</span></span></div>
-                  <div class="stack" style="padding:6px 16px 16px">
-                    <div class="v-prog-row"><span class="chip-name" style="width:160px"><span class="chip sm" style="--c:var(--cat-2)"><i data-lucide="shopping-cart"></i></span>Food &amp; Groceries</span><span class="cap muted" style="width:56px">Monthly</span><div class="v-progress warn"><i style="width:86.7%"></i></div><span class="num cap" style="width:40px;text-align:right">86%</span></div>
-                    <div class="v-prog-row"><span class="chip-name" style="width:160px"><span class="chip sm" style="--c:var(--cat-6)"><i data-lucide="utensils"></i></span>Dining Out</span><span class="cap muted" style="width:56px">Weekly</span><div class="v-progress"><i style="width:77.5%"></i></div><span class="num cap" style="width:40px;text-align:right">77%</span></div>
-                    <div class="v-prog-row"><span class="chip-name" style="width:160px"><span class="chip sm" style="--c:var(--cat-4)"><i data-lucide="shopping-bag"></i></span>Shopping</span><span class="cap muted" style="width:56px">Monthly</span><div class="v-progress over"><i style="width:100%"></i></div><span class="num cap" style="width:40px;text-align:right">120%</span></div>
-                  </div>
+                  <div class="b-row"><span class="chip-name"><span class="chip sm" style="--c:var(--cat-2)"><i data-lucide="shopping-cart"></i></span><span class="nm">Food &amp; Groceries</span></span><span class="cap muted">Monthly</span><div class="v-prog-row"><div class="v-progress warn"><i style="width:86.7%"></i></div><span class="pc">86%</span></div></div>
+                  <div class="b-row"><span class="chip-name"><span class="chip sm" style="--c:var(--cat-6)"><i data-lucide="utensils"></i></span><span class="nm">Dining Out</span></span><span class="cap muted">Weekly</span><div class="v-prog-row"><div class="v-progress"><i style="width:77.5%"></i></div><span class="pc">77%</span></div></div>
+                  <div class="b-row"><span class="chip-name"><span class="chip sm" style="--c:var(--cat-4)"><i data-lucide="shopping-bag"></i></span><span class="nm">Shopping</span></span><span class="cap muted">Monthly</span><div class="v-prog-row"><div class="v-progress over"><i style="width:100%"></i></div><span class="pc">120%</span></div></div>
                 </div>
-                <div class="v-card later-tag">
+                <div class="v-card later-tag" style="padding-bottom:8px">
                   <div class="v-card-h"><h3>Coming up</h3><span class="row" style="gap:10px"><a class="v-link" href="#recurring">View all</a><span class="phase">P3</span></span></div>
-                  <div class="v-row compact"><span class="chip" style="--c:var(--cat-9)"><i data-lucide="repeat"></i></span><div class="what"><b>Subscriptions · Netflix</b><span>Thu, Oct 29 · Credit card · auto</span></div><span class="money exp">−₱15.99</span></div>
-                  <div class="v-row compact"><span class="chip" style="--c:var(--cat-11)"><i data-lucide="house"></i></span><div class="what"><b>Rent/Housing</b><span>Sun, Nov 1 · Bank · needs confirming</span></div><span class="money exp">−₱1,200.00</span></div>
+                  <div class="up-row"><span class="chip" style="--c:var(--cat-9)"><i data-lucide="repeat"></i></span><div class="what"><b>Subscriptions · Netflix</b><span>Thu, Oct 29 · Credit card · auto</span></div><span class="money exp">−₱15.99</span></div>
+                  <div class="up-row"><span class="chip" style="--c:var(--cat-11)"><i data-lucide="house"></i></span><div class="what"><b>Rent/Housing · Landlord</b><span>Sun, Nov 1 · Bank · needs confirming</span></div><span class="money exp">−₱1,200.00</span></div>
                 </div>
               </div>
             </div>
@@ -189,7 +239,7 @@ svg.chart .grid-l { stroke: var(--hairline); stroke-width: 1; }
         <tbody>
           <tr><td>Period switcher</td><td>Changes every number on the page. The choice is saved in the URL.</td><td class="nowrap">DSH-1</td></tr>
           <tr><td>Stat cards</td><td>Income, expense and net cashflow for the period. Transfers aren't counted, so the ₱1,200 card payment doesn't appear.</td><td class="nowrap">DSH-2, DSH-3</td></tr>
-          <tr><td>Recent transactions</td><td>The 5 newest, whatever period is selected. Click a row to edit it.</td><td class="nowrap">DSH-8</td></tr>
+          <tr><td>Recent transactions</td><td>The newest, whatever period is selected: the panel stretches to the right column's height and shows as many whole rows as fit, at least 5 and up to 20. Click a row to edit it.</td><td class="nowrap">DSH-8</td></tr>
           <tr><td>Accounts</td><td>Balances as of today. Net balance = ₱320 + ₱8,410.75 + ₱150 − ₱640 owed = ₱8,240.75.</td><td class="nowrap">DSH-4, DSH-5</td></tr>
         </tbody>
       </table>
@@ -206,59 +256,58 @@ svg.chart .grid-l { stroke: var(--hairline); stroke-width: 1; }
           <aside class="v-side" data-active="transactions"></aside>
           <div class="v-main">
             <div class="v-top"><h1>Transactions</h1><button class="v-btn primary" type="button"><i data-lucide="plus"></i>Add<span class="kbd-in">Ctrl+N</span></button><span class="v-win later" title="Minimize and Close (Phase 6)"><span><i data-lucide="minus"></i></span><span class="close"><i data-lucide="x"></i></span></span></div>
-            <div class="v-content">
+            <div class="v-content" style="grid-template-rows:auto auto minmax(0,1fr);align-content:stretch">
               <div class="v-period">
                 <div class="v-seg"><span>Day</span><span>Week</span><span class="on">Month</span><span>Year</span><span>Custom</span></div>
                 <div class="nav"><button class="v-btn ghost icon" type="button" aria-label="Previous period"><i data-lucide="chevron-left"></i></button><span class="label">October 2026</span><button class="v-btn ghost icon" type="button" aria-label="Next period"><i data-lucide="chevron-right"></i></button></div>
                 <button class="v-btn secondary sm" type="button" disabled>Today</button>
               </div>
-              <div class="v-toolbar">
-                <div class="v-input" style="width:260px"><i data-lucide="search" class="muted"></i><span class="ph grow">Search payee or note…</span><span class="kbd">Ctrl F</span></div>
-                <button class="v-btn secondary sm" type="button">Type <i data-lucide="chevron-down" class="s14"></i></button>
-                <button class="v-btn secondary sm" type="button">Account <i data-lucide="chevron-down" class="s14"></i></button>
-                <button class="v-btn secondary sm" type="button">Category <i data-lucide="chevron-down" class="s14"></i></button>
-                <button class="v-btn secondary sm" type="button">Method <i data-lucide="chevron-down" class="s14"></i></button>
-                <button class="v-btn ghost sm" type="button">Clear</button>
+              <div class="v-toolbar" style="width:auto;flex-wrap:nowrap">
+                <div class="v-input" style="flex:1"><i data-lucide="search" class="muted"></i><span class="ph grow">Search payee or note...</span></div>
+                <div class="v-input" style="width:160px"><span class="grow">Type</span><i data-lucide="chevron-down" class="muted"></i></div>
+                <div class="v-input" style="width:160px"><span class="grow">Account</span><i data-lucide="chevron-down" class="muted"></i></div>
+                <div class="v-input" style="width:160px"><span class="grow">Category</span><i data-lucide="chevron-down" class="muted"></i></div>
+                <div class="v-input" style="width:160px"><span class="grow">Method</span><i data-lucide="chevron-down" class="muted"></i></div>
+                <button class="v-btn ghost" type="button" disabled>Clear</button>
               </div>
-              <div class="v-card">
-                <div class="row" style="padding:12px 16px;gap:16px;font-size:13px"><b>38 transactions</b><span>Income <span class="money inc">+₱4,200.00</span></span><span>Expense <span class="money exp">−₱2,950.40</span></span></div>
+              <div class="v-card" style="overflow:hidden">
+                <p class="muted" style="margin:0;padding:12px 18px;border-bottom:1px solid var(--hairline)">38 transactions · Income <span class="money inc">+₱4,200.00</span> · Expense <span class="money exp">−₱2,950.40</span></p>
                 <div class="later later-tag">
                   <div class="v-day"><span>Upcoming</span><span class="phase">P3</span></div>
-                  <div class="v-day" style="font-weight:400"><span>Sun, Nov 1</span></div>
+                  <div class="v-day" style="font-weight:400;padding-top:6px"><span>Sun, Nov 1</span></div>
                   <div class="v-row upcoming"><span class="chip" style="--c:var(--cat-11)"><i data-lucide="house"></i></span><div class="what"><b>Rent/Housing</b><span>Landlord</span></div><span class="acct">Bank</span><span class="money exp amt">−₱1,200.00</span><span class="acts"></span></div>
                 </div>
-                <div class="v-day"><span>Today, Mon Oct 26</span><span class="money exp">−₱85.20</span></div>
+                <div class="v-day"><span>Today</span><span class="money exp">−₱85.20</span></div>
                 <div class="v-row is-hover"><span class="chip" style="--c:var(--cat-2)"><i data-lucide="shopping-cart"></i></span><div class="what"><b>Food &amp; Groceries</b><span>Market · weekly shop</span></div><span class="acct">Cash</span><span class="money exp amt">−₱85.20</span><span class="acts"><button class="v-btn ghost icon" type="button" aria-label="Edit"><i data-lucide="pencil"></i></button><button class="v-btn ghost icon" type="button" aria-label="Duplicate"><i data-lucide="copy"></i></button></span></div>
                 <div class="v-row"><span class="chip xfer"><i data-lucide="arrow-left-right"></i></span><div class="what"><b>Transfer</b><span>October bill</span></div><span class="acct">Bank → Credit card</span><span class="money xfer amt">₱1,200.00</span><span class="acts"></span></div>
-                <div class="v-day"><span>Yesterday, Sun Oct 25</span><span class="money inc">+₱4,167.50</span></div>
+                <div class="v-day"><span>Yesterday</span><span class="money inc">+₱4,167.50</span></div>
                 <div class="v-row"><span class="chip" style="--c:var(--cat-6)"><i data-lucide="utensils"></i></span><div class="what"><b>Dining Out</b><span>Corner Cafe</span></div><span class="acct">Credit card</span><span class="money exp amt">−₱12.50</span><span class="acts"></span></div>
                 <div class="v-row"><span class="chip" style="--c:var(--cat-12)"><i data-lucide="briefcase"></i></span><div class="what"><b>Salary</b><span>Employer</span></div><span class="acct">Bank</span><span class="money inc amt">+₱4,200.00</span><span class="acts"></span></div>
                 <div class="v-row"><span class="chip" style="--c:var(--cat-1)"><i data-lucide="car"></i></span><div class="what"><b>Transportation</b><span>Bus fare</span></div><span class="acct">Cash</span><span class="money exp amt">−₱20.00</span><span class="acts"></span></div>
                 <div class="v-day"><span>Sat, Oct 24</span><span class="money exp">−₱38.20</span></div>
                 <div class="v-row"><span class="chip" style="--c:var(--cat-2)"><i data-lucide="shopping-cart"></i></span><div class="what"><b>Food &amp; Groceries</b><span>Bakery</span></div><span class="acct">Cash</span><span class="money exp amt">−₱38.20</span><span class="acts"></span></div>
-                <p class="cap" style="margin:0;padding:12px 16px;text-align:center;border-top:1px solid var(--hairline)">More load as you scroll (100 at a time)</p>
               </div>
             </div>
           </div>
         </div>
       </div>
     </div>
-    <p class="cap" style="margin-top:8px">Drawn at the real 1440 × 900 window size and scaled to fit this page. Content that doesn't fit scrolls inside the window. Turn on <b>Actual size</b> above to see it at 100%.</p>
+    <p class="cap" style="margin-top:8px">Drawn at the real 1440 × 900 window size and scaled to fit this page. The list panel fills the window and scrolls inside it, loading 100 more rows at a time. Turn on <b>Actual size</b> above to see it at 100%.</p>
   </section>
 
   <!-- 4. Quick-add -->
   <section class="s" id="quickadd">
     <h2><span class="sec-no">§4</span> Quick-add and edit dialog <span class="phase p1">Phase 1</span></h2>
-    <p class="sec-intro">Opens from any screen with <span class="kbd">Ctrl</span> <span class="kbd">N</span>. The cursor starts in Amount. Expense is the default type, and the account defaults to the one used most recently.</p>
+    <p class="sec-intro">Opens from any screen with <span class="kbd">Ctrl</span> <span class="kbd">N</span>. The cursor starts in Amount. Expense is the default type, and the account defaults to the one used most recently. A transfer has no category, payee or method, and "To" can't be the same as "From".</p>
     <div class="backdrop preview">
       <div class="v-dialog">
         <div class="v-dialog-h"><h3>Add transaction</h3><button class="v-btn ghost icon" type="button" aria-label="Close"><i data-lucide="x"></i></button></div>
         <div class="v-dialog-b">
           <div class="v-seg"><span class="on">Expense</span><span>Income</span><span>Transfer</span></div>
           <div class="form-row"><span class="v-label">Amount</span><div class="v-input amount is-focus">250.00<span class="caret"></span></div></div>
-          <div class="form-row"><span class="v-label">Category</span><div class="v-input"><span class="chip sm" style="--c:var(--cat-6)"><i data-lucide="utensils"></i></span><span class="grow">Dining Out</span><i data-lucide="chevron-down" class="muted"></i></div></div>
-          <div class="form-row"><span class="v-label">Account</span><div class="v-input"><i data-lucide="credit-card" class="muted"></i><span class="grow">Credit card</span><i data-lucide="chevron-down" class="muted"></i></div></div>
-          <div class="form-row"><span class="v-label">Date</span><div class="v-input"><span class="grow num">10/26/2026</span><i data-lucide="calendar" class="muted"></i></div></div>
+          <div class="form-row"><span class="v-label">Category</span><div class="v-input"><span class="grow">Dining Out</span><i data-lucide="chevron-down" class="muted"></i></div></div>
+          <div class="form-row"><span class="v-label">Account</span><div class="v-input"><span class="grow">Credit card</span><i data-lucide="chevron-down" class="muted"></i></div></div>
+          <div class="form-row"><span class="v-label">Date</span><div class="v-input"><span class="grow num">10/26/2026</span><i data-lucide="calendar-days" class="muted"></i></div></div>
           <div class="form-row"><span class="v-label">Payee</span><div class="v-input"><span class="grow">Corner Cafe</span></div></div>
           <div class="form-row"><span class="v-label">Method</span><div class="v-input"><span class="grow">Credit Card</span><i data-lucide="chevron-down" class="muted"></i></div></div>
           <div class="form-row"><span class="v-label">Note</span><div class="v-input"><span class="ph grow">Optional</span></div></div>
@@ -271,13 +320,12 @@ svg.chart .grid-l { stroke: var(--hairline); stroke-width: 1; }
           <div class="v-dialog-b">
             <div class="v-seg"><span>Expense</span><span>Income</span><span class="on">Transfer</span></div>
             <div class="form-row"><span class="v-label">Amount</span><div class="v-input amount">1,200.00</div></div>
-            <div class="form-row"><span class="v-label">From</span><div class="v-input"><i data-lucide="landmark" class="muted"></i><span class="grow">Bank</span><i data-lucide="chevron-down" class="muted"></i></div></div>
-            <div class="form-row"><span class="v-label">To</span><div class="v-input"><i data-lucide="credit-card" class="muted"></i><span class="grow">Credit card</span><i data-lucide="chevron-down" class="muted"></i></div></div>
-            <div class="form-row"><span class="v-label">Date</span><div class="v-input"><span class="grow num">10/26/2026</span><i data-lucide="calendar" class="muted"></i></div></div>
+            <div class="form-row"><span class="v-label">From</span><div class="v-input"><span class="grow">Bank</span><i data-lucide="chevron-down" class="muted"></i></div></div>
+            <div class="form-row"><span class="v-label">To</span><div class="v-input"><span class="grow">Credit card</span><i data-lucide="chevron-down" class="muted"></i></div></div>
+            <div class="form-row"><span class="v-label">Date</span><div class="v-input"><span class="grow num">10/26/2026</span><i data-lucide="calendar-days" class="muted"></i></div></div>
             <div class="form-row"><span class="v-label">Note</span><div class="v-input"><span class="grow">October bill</span></div></div>
-            <p class="cap" style="margin:0">Transfers have no category, payee or method. "To" can't be the same as "From".</p>
           </div>
-          <div class="v-dialog-f"><button class="v-btn secondary" type="button">Cancel</button><button class="v-btn primary" type="button">Save</button></div>
+          <div class="v-dialog-f"><button class="v-btn secondary" type="button">Cancel</button><button class="v-btn secondary" type="button">Save &amp; add another</button><button class="v-btn primary" type="button">Save</button></div>
         </div>
         <div class="v-dialog">
           <div class="v-dialog-h"><h3>Edit transaction</h3><button class="v-btn ghost icon" type="button" aria-label="Close"><i data-lucide="x"></i></button></div>
@@ -321,10 +369,10 @@ svg.chart .grid-l { stroke: var(--hairline); stroke-width: 1; }
         <p class="preview-label"><span>Account list · /accounts</span><span>Drag ⋮⋮ to reorder</span></p>
         <div class="v-card">
           <div class="v-card-h" style="padding-bottom:10px"><h3>Accounts</h3><button class="v-btn primary sm" type="button"><i data-lucide="plus"></i>New account</button></div>
-          <div class="v-acct" style="grid-template-columns:16px 28px minmax(0,1fr) auto"><i data-lucide="grip-vertical" class="muted s14"></i><span class="ico"><i data-lucide="wallet"></i></span><div><b>Cash</b><div class="sub">Cash</div></div><span class="money">₱320.00</span></div>
-          <div class="v-acct" style="grid-template-columns:16px 28px minmax(0,1fr) auto"><i data-lucide="grip-vertical" class="muted s14"></i><span class="ico"><i data-lucide="landmark"></i></span><div><b>Bank</b><div class="sub">Bank</div></div><span class="money">₱8,410.75</span></div>
-          <div class="v-acct" style="grid-template-columns:16px 28px minmax(0,1fr) auto"><i data-lucide="grip-vertical" class="muted s14"></i><span class="ico"><i data-lucide="smartphone"></i></span><div><b>E-wallet</b><div class="sub">E-wallet</div></div><span class="money">₱150.00</span></div>
-          <div class="v-acct" style="grid-template-columns:16px 28px minmax(0,1fr) auto"><i data-lucide="grip-vertical" class="muted s14"></i><span class="ico"><i data-lucide="credit-card"></i></span><div><b>Credit card</b><div class="sub">Credit card · 6% of limit</div></div><span class="money">₱640.00 owed</span></div>
+          <div class="v-acct" style="grid-template-columns:16px 28px minmax(0,1fr) auto"><i data-lucide="grip-vertical" class="muted s14"></i><span class="ico"><i data-lucide="wallet"></i></span><div><span>Cash</span><div class="sub">Cash</div></div><span class="money">₱320.00</span></div>
+          <div class="v-acct" style="grid-template-columns:16px 28px minmax(0,1fr) auto"><i data-lucide="grip-vertical" class="muted s14"></i><span class="ico"><i data-lucide="landmark"></i></span><div><span>Bank</span><div class="sub">Bank</div></div><span class="money">₱8,410.75</span></div>
+          <div class="v-acct" style="grid-template-columns:16px 28px minmax(0,1fr) auto"><i data-lucide="grip-vertical" class="muted s14"></i><span class="ico"><i data-lucide="smartphone"></i></span><div><span>E-wallet</span><div class="sub">E-wallet</div></div><span class="money">₱150.00</span></div>
+          <div class="v-acct" style="grid-template-columns:16px 28px minmax(0,1fr) auto"><i data-lucide="grip-vertical" class="muted s14"></i><span class="ico"><i data-lucide="credit-card"></i></span><div><span>Credit card</span><div class="sub">Credit card · 6% of limit</div></div><span class="money">₱640.00 owed</span></div>
           <div class="v-total" style="border-radius:0"><span>Net balance</span><span class="money">₱8,240.75</span></div>
           <div class="row" style="padding:10px 16px;gap:6px;color:var(--muted-foreground)"><i data-lucide="chevron-right" class="s14"></i>Show archived (1)</div>
         </div>
@@ -335,11 +383,12 @@ svg.chart .grid-l { stroke: var(--hairline); stroke-width: 1; }
           <div class="v-dialog-h"><h3>New account</h3><button class="v-btn ghost icon" type="button" aria-label="Close"><i data-lucide="x"></i></button></div>
           <div class="v-dialog-b">
             <div class="form-row"><span class="v-label">Name</span><div class="v-input"><span class="grow">Credit card</span></div></div>
-            <div class="form-row"><span class="v-label">Type</span><div class="v-input"><i data-lucide="credit-card" class="muted"></i><span class="grow">Credit card</span><i data-lucide="chevron-down" class="muted"></i></div></div>
+            <div class="form-row"><span class="v-label">Type</span><div class="v-input"><span class="grow">Credit card</span><i data-lucide="chevron-down" class="muted"></i></div></div>
             <div class="form-row"><span class="v-label">Amount owed now</span><div class="v-input amount">0.00</div></div>
             <div class="form-row"><span class="v-label">Credit limit</span><div class="v-input amount">10,000.00</div></div>
             <div class="form-row"><span class="v-label">Statement closes</span><div class="v-input"><span class="grow">Day 20</span><i data-lucide="chevron-down" class="muted"></i></div></div>
             <div class="form-row"><span class="v-label">Payment due</span><div class="v-input"><span class="grow">Day 5</span><i data-lucide="chevron-down" class="muted"></i></div></div>
+            <div class="form-row later later-tag" style="align-items:start"><span class="v-label" style="padding-top:20px">Spending levels <span class="phase">P4</span></span><div style="display:grid;gap:4px"><div class="row" style="gap:8px;flex-wrap:nowrap"><div class="v-field" style="flex:1"><span class="v-label">Soft</span><div class="v-input amount">3,000.00</div></div><div class="v-field" style="flex:1"><span class="v-label">Mid</span><div class="v-input amount">4,000.00</div></div><div class="v-field" style="flex:1"><span class="v-label">Hard</span><div class="v-input amount">5,000.00</div></div></div><p class="v-help" style="margin:0">Warnings for each statement cycle's spending. They never block a purchase.</p></div></div>
             <p class="v-help" style="margin:0">If a month is shorter, the last day is used. The type can't be changed later.</p>
           </div>
           <div class="v-dialog-f"><button class="v-btn secondary" type="button">Cancel</button><button class="v-btn primary" type="button">Create account</button></div>
@@ -353,7 +402,7 @@ svg.chart .grid-l { stroke: var(--hairline); stroke-width: 1; }
         <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px;padding:12px 20px 20px">
           <div class="stack" style="gap:8px">
             <span class="display">₱640.00 <span style="font-size:16px;font-weight:600" class="muted">owed</span></span>
-            <div class="v-prog-row"><div class="v-progress neutral"><i style="width:6.4%"></i></div><span class="cap num">6% of ₱10,000.00</span></div>
+            <div class="v-prog-row"><div class="v-progress neutral"><i style="width:6.4%"></i></div><span class="cap num">6% of ₱10,000.00 limit</span></div>
           </div>
           <div class="tbl-wrap" style="border:0;background:none">
             <table class="t" style="font-size:13px">
@@ -377,16 +426,16 @@ svg.chart .grid-l { stroke: var(--hairline); stroke-width: 1; }
     <p class="sec-intro">Changes save immediately and show a "Saved" toast. There's no Save button.</p>
     <div class="preview">
       <div class="v-card" style="padding:0 20px 8px">
-        <div class="v-tabs"><span class="on">General</span><span>Categories</span><span>Payment methods</span><span class="later">Backup <span class="phase">P2</span></span><span class="later">Appearance <span class="phase">P5</span></span></div>
-        <div class="set-row"><span class="v-label">Currency symbol</span><div class="v-input" style="width:120px"><span class="grow">₱</span><i data-lucide="chevron-down" class="muted"></i></div></div>
+        <div class="v-tabs" style="overflow-y:hidden"><span class="on">General</span><span>Categories</span><span>Payment methods</span><span class="later">Backup <span class="phase">P2</span></span><span class="later">Appearance <span class="phase">P5</span></span></div>
+        <div class="set-row"><span class="v-label">Currency symbol</span><div class="v-input" style="width:120px"><span class="grow">₱</span></div></div>
         <div class="set-row"><span class="v-label">Symbol position</span><div class="row"><div class="v-seg"><span class="on">Before · ₱1.00</span><span>After · 1.00 ₱</span></div></div></div>
-        <div class="set-row"><span class="v-label">Decimal places</span><div class="row"><div class="v-input" style="width:120px;opacity:.6"><span class="grow">2</span><i data-lucide="lock" class="muted s14"></i></div><span class="v-help">Locked because transactions exist. Changing it would change every stored amount.</span></div></div>
+        <div class="set-row"><span class="v-label">Decimal places</span><div class="row"><div class="v-seg" style="opacity:.5"><span>0</span><span class="on">2</span></div><span class="v-help">Locked because amounts are already saved. Changing it would change every stored amount.</span></div></div>
         <div class="set-row"><span class="v-label">First day of week</span><div class="v-seg" style="justify-self:start"><span class="on">Monday</span><span>Sunday</span></div></div>
         <div class="set-row"><span class="v-label">Month starts on day</span><div class="row"><div class="v-input" style="width:120px"><span class="grow">1</span><i data-lucide="chevron-down" class="muted"></i></div><span class="v-help">1 = calendar month. Pick 25 for a payday cycle (25th to 24th).</span></div></div>
-        <div class="set-row later"><span class="v-label">Compare periods <span class="phase">P2</span></span><div class="v-seg" style="justify-self:start"><span class="on">Same days so far</span><span>Full previous period</span></div></div>
+        <div class="set-row later"><span class="v-label">Compare periods <span class="phase">P2</span></span><div style="display:grid;gap:8px;justify-items:start"><div class="v-seg"><span class="on">Same days so far</span><span>Full previous period</span></div><span class="v-help">How a period still in progress is compared with the one before, for the dashboard's % change and Reports</span></div></div>
         <div class="set-row"><span class="v-label">Payment method field</span><div class="row"><span class="v-switch on" role="img" aria-label="On"></span><span class="v-help">Shown in the transaction form</span></div></div>
-        <div class="set-row"><span class="v-label">Version</span><div class="row"><span>0.3.0</span><button class="v-btn secondary sm" type="button">Check for updates</button></div></div>
-        <div class="set-row"><span class="v-label">Automatic updates</span><div class="row"><span class="v-switch on" role="img" aria-label="On"></span><span class="v-help">Install updates automatically when the app starts</span></div></div>
+        <div class="set-row"><span class="v-label">Version</span><div class="row"><span>1.1.1</span><button class="v-btn secondary" type="button"><i data-lucide="refresh-cw"></i>Check for updates</button></div></div>
+        <div class="set-row"><span class="v-label">Automatic updates</span><div class="row"><span class="v-switch on" role="img" aria-label="On"></span><span class="v-help">Install updates automatically when the app starts. When off, the app only connects when you click Check for updates.</span></div></div>
       </div>
     </div>
   </section>
@@ -401,14 +450,15 @@ svg.chart .grid-l { stroke: var(--hairline); stroke-width: 1; }
         <ol class="steps"><li>Card details → <b>Pay bill</b>. Phase 3 also puts this button on the due-date banner.</li><li>A transfer form opens, already filled in. Change the amount for a partial payment.</li><li>Save.</li></ol>
         <div class="preview" style="padding:12px">
           <div class="v-dialog" style="width:100%;box-shadow:var(--shadow)">
-            <div class="v-dialog-h"><h3>Pay credit card</h3></div>
+            <div class="v-dialog-h"><h3>Pay credit card</h3><button class="v-btn ghost icon" type="button" aria-label="Close"><i data-lucide="x"></i></button></div>
             <div class="v-dialog-b">
               <div class="form-row"><span class="v-label">Amount</span><div class="v-input amount is-focus">640.00</div></div>
-              <div class="form-row"><span class="v-label">From</span><div class="v-input"><i data-lucide="landmark" class="muted"></i><span class="grow">Bank</span></div></div>
-              <div class="form-row"><span class="v-label">To</span><div class="v-input"><i data-lucide="credit-card" class="muted"></i><span class="grow">Credit card</span></div></div>
+              <div class="form-row"><span class="v-label">From</span><div class="v-input"><span class="grow">Bank</span><i data-lucide="chevron-down" class="muted"></i></div></div>
+              <div class="form-row"><span class="v-label">To</span><div class="v-input"><span class="grow">Credit card</span><i data-lucide="chevron-down" class="muted"></i></div></div>
+              <div class="form-row"><span class="v-label">Date</span><div class="v-input"><span class="grow num">10/26/2026</span><i data-lucide="calendar-days" class="muted"></i></div></div>
               <div class="form-row"><span class="v-label">Note</span><div class="v-input"><span class="grow">Credit card payment</span></div></div>
             </div>
-            <div class="v-dialog-f"><button class="v-btn secondary sm" type="button">Cancel</button><button class="v-btn primary sm" type="button">Save</button></div>
+            <div class="v-dialog-f"><button class="v-btn secondary" type="button">Cancel</button><button class="v-btn primary" type="button">Save</button></div>
           </div>
         </div>
         <div class="result"><span>Owed <span class="money">₱640.00</span> → <span class="money">₱0.00</span></span><span class="muted">·</span><span>October expense stays <span class="money exp">−₱2,950.40</span></span></div>
@@ -446,15 +496,15 @@ svg.chart .grid-l { stroke: var(--hairline); stroke-width: 1; }
         <p class="cap" style="margin:0">Account ⋯ menu → Archive. The dialog depends on the balance:</p>
         <div class="preview stack" style="padding:12px">
           <div class="v-dialog confirm" style="width:100%;box-shadow:var(--shadow)">
-            <div class="v-dialog-h"><h3>Archive Old Wallet?</h3></div>
-            <div class="v-dialog-b"><p style="margin:0">It will be hidden from lists, but its history stays.</p></div>
-            <div class="v-dialog-f"><button class="v-btn secondary sm" type="button">Cancel</button><button class="v-btn primary sm" type="button">Archive</button></div>
+            <div class="v-dialog-h"><h3>Archive Old Wallet?</h3><button class="v-btn ghost icon" type="button" aria-label="Close"><i data-lucide="x"></i></button></div>
+            <p class="v-dialog-d">It will be hidden from lists but its history stays.</p>
+            <div class="v-dialog-f"><button class="v-btn secondary" type="button">Cancel</button><button class="v-btn primary" type="button">Archive</button></div>
           </div>
           <span class="cap">Balance is 0 ↑ · Balance isn't 0 ↓</span>
           <div class="v-dialog confirm" style="width:100%;box-shadow:var(--shadow)">
-            <div class="v-dialog-h"><h3 class="chip-name"><i data-lucide="triangle-alert" class="s20" style="color:var(--warning)"></i>Old Wallet still has money</h3></div>
-            <div class="v-dialog-b"><p style="margin:0">Old Wallet still has <span class="money">₱45.00</span>. Archived accounts still count toward your net balance. Archive anyway?</p></div>
-            <div class="v-dialog-f"><button class="v-btn secondary sm" type="button">Cancel</button><button class="v-btn primary sm" type="button">Archive anyway</button></div>
+            <div class="v-dialog-h"><h3>Archive Old Wallet?</h3><button class="v-btn ghost icon" type="button" aria-label="Close"><i data-lucide="x"></i></button></div>
+            <p class="v-dialog-d">Old Wallet still has <span class="money">₱45.00</span>. Archived accounts still count toward your net balance. Archive anyway?</p>
+            <div class="v-dialog-f"><button class="v-btn secondary" type="button">Cancel</button><button class="v-btn primary" type="button">Archive anyway</button></div>
           </div>
         </div>
         <p class="cap" style="margin:0">Restore it later with <b>Unarchive</b> under "Show archived".</p>
@@ -463,14 +513,18 @@ svg.chart .grid-l { stroke: var(--hairline); stroke-width: 1; }
       <div class="flow">
         <div class="flow-h"><span class="fid">F7</span><h4>Archive or merge a category</h4><span class="phase p1">Phase 1</span></div>
         <ol class="steps"><li>Settings → Categories → ⋯ → <b>Archive</b> or <b>Merge into…</b></li><li>Merge: pick a category of the same kind, then confirm.</li><li>A category with no transactions can simply be deleted.</li></ol>
-        <div class="preview" style="padding:12px">
-          <div class="v-dialog confirm" style="width:100%;box-shadow:var(--shadow)">
-            <div class="v-dialog-h"><h3>Merge "Snacks"</h3></div>
+        <div class="preview stack" style="padding:12px">
+          <div class="v-dialog" style="width:100%;box-shadow:var(--shadow)">
+            <div class="v-dialog-h"><h3>Merge Snacks</h3><button class="v-btn ghost icon" type="button" aria-label="Close"><i data-lucide="x"></i></button></div>
             <div class="v-dialog-b">
-              <div class="form-row"><span class="v-label">Into</span><div class="v-input"><span class="chip sm" style="--c:var(--cat-6)"><i data-lucide="utensils"></i></span><span class="grow">Dining Out</span><i data-lucide="chevron-down" class="muted"></i></div></div>
-              <p style="margin:0">Move 23 transactions from 'Snacks' to 'Dining Out' and delete 'Snacks' and any budget for it?</p>
+              <div class="form-row"><span class="v-label">Into</span><div class="v-input"><span class="grow">Dining Out</span><i data-lucide="chevron-down" class="muted"></i></div><p class="v-help" style="margin:0;grid-column:2">23 transactions will move there, and 'Snacks' is deleted.</p></div>
             </div>
-            <div class="v-dialog-f"><button class="v-btn secondary sm" type="button">Cancel</button><button class="v-btn primary sm" type="button">Merge categories</button></div>
+            <div class="v-dialog-f"><button class="v-btn secondary" type="button">Cancel</button><button class="v-btn primary" type="button">Merge</button></div>
+          </div>
+          <div class="v-dialog confirm" style="width:100%;box-shadow:var(--shadow)">
+            <div class="v-dialog-h"><h3>Merge categories?</h3><button class="v-btn ghost icon" type="button" aria-label="Close"><i data-lucide="x"></i></button></div>
+            <p class="v-dialog-d">Move 23 transactions from 'Snacks' to 'Dining Out' and delete 'Snacks' and any budget for it?</p>
+            <div class="v-dialog-f"><button class="v-btn secondary" type="button">Cancel</button><button class="v-btn destructive" type="button">Merge</button></div>
           </div>
         </div>
       </div>
@@ -494,15 +548,15 @@ svg.chart .grid-l { stroke: var(--hairline); stroke-width: 1; }
       <div class="flow">
         <div class="flow-h"><span class="fid">F9</span><h4>Back up and restore</h4><span class="phase">Phase 2</span></div>
         <div class="preview" style="padding:12px">
-          <div class="v-card" style="padding:4px 16px 8px">
-            <div class="set-row" style="grid-template-columns:150px minmax(0,1fr)"><span class="v-label">Backup folder</span><div class="row" style="gap:8px;min-width:0"><code style="overflow-wrap:anywhere;font-size:11.5px">%APPDATA%\com.jobertsvault.app\backups</code><button class="v-btn secondary sm" type="button">Change…</button></div></div>
-            <div class="set-row" style="grid-template-columns:150px minmax(0,1fr)"><span class="v-label">Automatic backup</span><div class="row"><span class="v-switch on" role="img" aria-label="On"></span><span class="v-help">Once a day, the first time the app opens. The newest 30 are kept.</span></div></div>
-            <div class="set-row" style="grid-template-columns:150px minmax(0,1fr)"><span class="v-label">Last backup</span><span>Today, 9:30 AM <span class="cap">(automatic)</span></span></div>
-            <div class="row" style="padding:12px 0 6px;gap:8px"><button class="v-btn primary sm" type="button"><i data-lucide="hard-drive-download"></i>Back up now</button><button class="v-btn secondary sm" type="button">Restore from backup…</button></div>
-            <div class="set-row" style="grid-template-columns:150px minmax(0,1fr)"><span class="v-label">Export to CSV</span><div class="row" style="gap:8px"><div class="v-input" style="width:120px"><span class="grow num">11/01/2026</span></div><span class="muted">to</span><div class="v-input" style="width:120px"><span class="grow num">11/07/2026</span></div><button class="v-btn secondary sm" type="button"><i data-lucide="file-spreadsheet"></i>Export…</button></div></div>
+          <div class="v-card" style="padding:8px 16px">
+            <div class="v-banner warning" style="margin:4px 0 8px"><i data-lucide="triangle-alert"></i><div class="msg">Your last backup is more than 7 days old.</div></div>
+            <div class="set-row" style="grid-template-columns:110px minmax(0,1fr)"><span class="v-label">Backup folder</span><div style="display:grid;gap:8px;min-width:0"><div class="row" style="gap:8px;min-width:0"><span style="overflow-wrap:anywhere;min-width:0">%APPDATA%\com.jobertsvault.app\backups</span><button class="v-btn secondary" type="button"><i data-lucide="folder-open"></i>Change…</button></div><span class="v-help">New backups go here. Backups already made stay where they are.</span></div></div>
+            <div class="set-row" style="grid-template-columns:110px minmax(0,1fr)"><span class="v-label">Automatic backup</span><div class="row"><span class="v-switch on" role="img" aria-label="On"></span><span class="v-help">Once a day, the first time the app opens. The newest 30 are kept.</span></div></div>
+            <div class="set-row" style="grid-template-columns:110px minmax(0,1fr)"><span class="v-label">Last backup</span><div class="row"><span>Oct 20, 2026 9:30 AM</span><button class="v-btn primary" type="button"><i data-lucide="database-backup"></i>Back up now</button><span class="v-help">Manual backups are never deleted automatically.</span></div></div>
+            <div class="set-row" style="grid-template-columns:110px minmax(0,1fr)"><span class="v-label">Restore</span><div class="row"><button class="v-btn secondary" type="button"><i data-lucide="archive-restore"></i>Restore from backup…</button><span class="v-help">Replaces all your data with a backup. A safety copy of your current data is saved first.</span></div></div>
+            <div class="set-row" style="grid-template-columns:110px minmax(0,1fr)"><span class="v-label">Export to CSV</span><div style="display:grid;gap:8px"><div class="row" style="gap:8px"><div class="v-input" style="width:140px"><span class="grow num">11/01/2026</span><i data-lucide="calendar-days" class="muted"></i></div><span class="muted">to</span><div class="v-input" style="width:140px"><span class="grow num">11/07/2026</span><i data-lucide="calendar-days" class="muted"></i></div><button class="v-btn secondary" type="button"><i data-lucide="file-spreadsheet"></i>Export…</button></div><span class="v-help">Every transaction dated from and to these days, for Excel or another app</span></div></div>
           </div>
         </div>
-        <div class="v-banner warning"><i data-lucide="triangle-alert" class="s20"></i><div class="msg">Your last backup is more than 7 days old.</div><button class="v-btn secondary sm" type="button">Back up now</button></div>
         <p class="cap" style="margin:0">Restore asks first: "This replaces all current data with the backup from Oct 20, 2026 9:30 AM. A safety copy of your current data will be saved first."</p>
       </div>
 
@@ -511,7 +565,7 @@ svg.chart .grid-l { stroke: var(--hairline); stroke-width: 1; }
         <ol class="steps"><li>Dashboard banner "2 recurring transactions are due" → <b>Review</b>.</li><li>Each item: <b>Post</b>, <b>Edit &amp; post</b> or <b>Skip</b>.</li><li class="later">A payday has <b>Record payslip</b> and <b>Skip</b> instead, and paydays 1–3 days ahead are listed after the due dates with <b>Record now</b>. <span class="phase">P4</span></li></ol>
         <div class="preview shot on-surface">
           <div class="due-row" style="border-top:0"><span class="chip" style="--c:var(--cat-7)"><i data-lucide="zap"></i></span><div class="what" style="min-width:0"><b>Utilities · Water bill</b><div class="cap">Due Sat, Oct 24 · Bank</div></div><span class="money exp" style="text-align:right">−₱32.40</span><span class="row" style="gap:4px"><button class="v-btn primary sm" type="button">Post</button><button class="v-btn ghost sm" type="button">Edit &amp; post</button><button class="v-btn ghost sm" type="button">Skip</button></span></div>
-          <div class="due-row"><span class="chip" style="--c:var(--cat-8)"><i data-lucide="heart-pulse"></i></span><div class="what" style="min-width:0"><b>Health &amp; Medical · Gym</b><div class="cap">Due Mon, Oct 26 · Credit card</div></div><span class="money exp" style="text-align:right">−₱30.00</span><span class="row" style="gap:4px"><button class="v-btn primary sm" type="button">Post</button><button class="v-btn ghost sm" type="button">Edit &amp; post</button><button class="v-btn ghost sm" type="button">Skip</button></span></div>
+          <div class="due-row"><span class="chip" style="--c:var(--cat-8)"><i data-lucide="heart-pulse"></i></span><div class="what" style="min-width:0"><b>Health &amp; Medical · Gym</b><div class="cap">Due today · Credit card</div></div><span class="money exp" style="text-align:right">−₱30.00</span><span class="row" style="gap:4px"><button class="v-btn primary sm" type="button">Post</button><button class="v-btn ghost sm" type="button">Edit &amp; post</button><button class="v-btn ghost sm" type="button">Skip</button></span></div>
         </div>
       </div>
 
@@ -520,11 +574,11 @@ svg.chart .grid-l { stroke: var(--hairline); stroke-width: 1; }
         <ol class="steps"><li>Debt-free → <b>+ Add loan</b>: name, paid from, category, <b>A new loan</b>, amount borrowed, date borrowed, and one row per payment.</li><li><b>Save</b> shows what the loan would do first. A loan you already have skips this step.</li></ol>
         <div class="preview backdrop">
           <div class="v-dialog confirm" style="width:100%">
-            <div class="v-dialog-h"><h3>Before you add this loan</h3></div>
-            <div class="v-dialog-b">
-              <p style="margin:0">Your debt-free date moves from <b>Mon, Jun 28, 2027</b> to <b>Fri, Oct 15, 2027</b>.</p>
-              <p style="margin:0">Safe to spend drops from <span class="money">₱3,508.77</span> to <span class="money">₱0.00</span>.</p>
-              <p style="margin:0;color:var(--danger)"><i data-lucide="triangle-alert" class="s14"></i> Dec 25, 2026 – Jan 24, 2027 would run short by <span class="money">₱991.23</span>.</p>
+            <div class="v-dialog-h"><h3>Before you add this loan</h3><button class="v-btn ghost icon" type="button" aria-label="Close"><i data-lucide="x"></i></button></div>
+            <div class="v-dialog-d" style="display:grid;gap:8px">
+              <span>Your debt-free date moves from Mon, Jun 28, 2027 to Fri, Oct 15, 2027.</span>
+              <span class="num">Safe to spend drops from ₱3,508.77 to ₱0.00.</span>
+              <span class="num" style="display:flex;gap:4px;align-items:center;color:var(--danger);font-weight:600"><i data-lucide="triangle-alert" class="s14"></i>Dec 25, 2026 – Jan 24, 2027 would run short by ₱991.23.</span>
             </div>
             <div class="v-dialog-f"><button class="v-btn secondary" type="button">Go back</button><button class="v-btn destructive" type="button">Add this loan anyway</button></div>
           </div>
@@ -547,19 +601,20 @@ svg.chart .grid-l { stroke: var(--hairline); stroke-width: 1; }
         <ol class="steps"><li>On payday: <b>Review</b> → <b>Record payslip</b>. Paid early: <b>Record now</b> on the Safe to spend card, from 3 days before.</li><li>It starts from that payday's last payslip, or else the last one of that category. Change what's different → Save.</li></ol>
         <div class="preview" style="padding:12px">
           <div class="v-dialog" style="width:100%;box-shadow:var(--shadow)">
-            <div class="v-dialog-h"><h3>Payslip · Salary</h3></div>
+            <div class="v-dialog-h"><h3>Payslip · Salary</h3><button class="v-btn ghost icon" type="button" aria-label="Close"><i data-lucide="x"></i></button></div>
             <div class="v-dialog-b">
-              <div class="row" style="gap:8px"><div class="v-field" style="flex:1"><span class="v-label">Date</span><div class="v-input"><span class="grow">10/25/2026</span></div></div><div class="v-field" style="flex:1"><span class="v-label">Account</span><div class="v-input"><i data-lucide="landmark" class="muted"></i><span class="grow">Bank</span></div></div></div>
+              <div class="row" style="gap:8px"><div class="v-field" style="flex:1"><span class="v-label">Date</span><div class="v-input"><span class="grow">10/25/2026</span><i data-lucide="calendar-days" class="muted"></i></div></div><div class="v-field" style="flex:1"><span class="v-label">Account</span><div class="v-input"><span class="grow">Bank</span><i data-lucide="chevron-down" class="muted"></i></div></div></div>
               <div class="form-row"><span class="v-label">Gross pay</span><div class="v-input amount">4,600.00</div></div>
               <span class="v-label">Deductions</span>
-              <div class="row" style="gap:8px"><div class="v-input" style="flex:1"><span class="chip sm" style="--c:var(--cat-6)"><i data-lucide="shield"></i></span><span class="grow">SSS</span></div><div class="v-input amount" style="width:120px">180.00</div><button class="v-btn ghost icon" type="button" aria-label="Remove"><i data-lucide="x"></i></button></div>
-              <div class="row" style="gap:8px"><div class="v-input" style="flex:1"><span class="chip sm" style="--c:var(--cat-7)"><i data-lucide="heart-pulse"></i></span><span class="grow">PhilHealth</span></div><div class="v-input amount" style="width:120px">115.00</div><button class="v-btn ghost icon" type="button" aria-label="Remove"><i data-lucide="x"></i></button></div>
-              <div class="row" style="gap:8px"><div class="v-input" style="flex:1"><span class="chip sm" style="--c:var(--cat-8)"><i data-lucide="house"></i></span><span class="grow">Pag-IBIG</span></div><div class="v-input amount" style="width:120px">100.00</div><button class="v-btn ghost icon" type="button" aria-label="Remove"><i data-lucide="x"></i></button></div>
-              <div class="row" style="gap:8px"><div class="v-input" style="flex:1"><span class="chip sm" style="--c:var(--cat-9)"><i data-lucide="receipt"></i></span><span class="grow">Withholding tax</span></div><div class="v-input amount" style="width:120px">5.00</div><button class="v-btn ghost icon" type="button" aria-label="Remove"><i data-lucide="x"></i></button></div>
+              <div class="row" style="gap:8px"><div class="v-input" style="flex:1"><span class="grow">SSS</span></div><div class="v-input amount" style="width:140px">180.00</div><button class="v-btn ghost icon" type="button" aria-label="Remove"><i data-lucide="x"></i></button></div>
+              <div class="row" style="gap:8px"><div class="v-input" style="flex:1"><span class="grow">PhilHealth</span></div><div class="v-input amount" style="width:140px">115.00</div><button class="v-btn ghost icon" type="button" aria-label="Remove"><i data-lucide="x"></i></button></div>
+              <div class="row" style="gap:8px"><div class="v-input" style="flex:1"><span class="grow">Pag-IBIG</span></div><div class="v-input amount" style="width:140px">100.00</div><button class="v-btn ghost icon" type="button" aria-label="Remove"><i data-lucide="x"></i></button></div>
+              <div class="row" style="gap:8px"><div class="v-input" style="flex:1"><span class="grow">Withholding tax</span></div><div class="v-input amount" style="width:140px">5.00</div><button class="v-btn ghost icon" type="button" aria-label="Remove"><i data-lucide="x"></i></button></div>
               <div><button class="v-btn ghost sm" type="button"><i data-lucide="plus"></i>Add deduction</button></div>
-              <div class="v-total" style="border-radius:12px"><span>Net pay</span><span class="money">₱4,200.00</span></div>
+              <div class="form-row"><span class="v-label">Note</span><div class="v-input"><span class="ph grow">Optional</span></div></div>
+              <div class="row" style="justify-content:space-between;font-weight:600;padding:8px 12px;border-radius:12px;border:1px solid var(--hairline);background:var(--wash)"><span>Net pay</span><span class="num">₱4,200.00</span></div>
             </div>
-            <div class="v-dialog-f"><button class="v-btn secondary sm" type="button">Cancel</button><button class="v-btn primary sm" type="button">Save</button></div>
+            <div class="v-dialog-f"><button class="v-btn secondary" type="button">Cancel</button><button class="v-btn primary" type="button">Save</button></div>
           </div>
         </div>
         <div class="result"><span>Records <span class="money inc">+₱4,600.00</span> Salary and 4 deductions (<span class="money exp">−₱400.00</span>), so Bank goes up by the net <span class="money">₱4,200.00</span>.</span></div>
@@ -570,10 +625,8 @@ svg.chart .grid-l { stroke: var(--hairline); stroke-width: 1; }
         <ol class="steps"><li>Save an expense on a card, dated in its current cycle.</li><li><b>Hard level:</b> "Spend anyway?" asks first, every time, even when the card is already past it. <b>Go back</b> returns to the form.</li><li><b>Soft or mid level</b>, reached by this expense: it saves, and a warning toast names the level ("reached your" at exactly the level).</li></ol>
         <div class="preview backdrop">
           <div class="v-dialog confirm" style="width:100%">
-            <div class="v-dialog-h"><h3>Spend anyway?</h3></div>
-            <div class="v-dialog-b">
-              <p style="margin:0">This takes Credit card to ₱5,120.00 this cycle, past your ₱5,000.00 hard level.</p>
-            </div>
+            <div class="v-dialog-h"><h3>Spend anyway?</h3><button class="v-btn ghost icon" type="button" aria-label="Close"><i data-lucide="x"></i></button></div>
+            <p class="v-dialog-d">This takes Credit card to ₱5,120.00 this cycle, past your ₱5,000.00 hard level.</p>
             <div class="v-dialog-f"><button class="v-btn secondary" type="button">Go back</button><button class="v-btn destructive" type="button">Spend anyway</button></div>
           </div>
         </div>
@@ -589,68 +642,70 @@ svg.chart .grid-l { stroke: var(--hairline); stroke-width: 1; }
 
     <h3 class="sub">Reports <span class="phase">Phase 2</span></h3>
     <div class="preview stack">
-      <div class="row" style="justify-content:space-between">
+      <div class="row" style="align-items:stretch">
         <div class="v-period">
           <div class="v-seg"><span>Day</span><span>Week</span><span>Month</span><span class="on">Year</span><span>Custom</span></div>
-          <div class="nav"><button class="v-btn ghost icon" type="button" aria-label="Previous period"><i data-lucide="chevron-left"></i></button><span class="label" style="min-width:80px">2026</span><button class="v-btn ghost icon" type="button" aria-label="Next period"><i data-lucide="chevron-right"></i></button></div>
+          <div class="nav"><button class="v-btn ghost icon" type="button" aria-label="Previous period"><i data-lucide="chevron-left"></i></button><span class="label">2026</span><button class="v-btn ghost icon" type="button" aria-label="Next period"><i data-lucide="chevron-right"></i></button></div>
+          <button class="v-btn secondary sm" type="button" disabled>Today</button>
         </div>
-        <div class="v-toolbar"><div class="v-input" style="width:auto"><span>All accounts</span><i data-lucide="chevron-down" class="muted"></i></div></div>
+        <div class="v-toolbar"><div class="v-input" style="width:190px"><span class="grow">All accounts</span><i data-lucide="chevron-down" class="muted"></i></div></div>
       </div>
-      <div class="v-card" style="padding:14px 16px 12px">
-        <div class="row" style="justify-content:space-between;margin-bottom:8px"><b>Income vs expense</b><span class="legend"><span><i class="sq" style="background:var(--income)"></i>Income</span><span><i class="sq" style="background:var(--expense)"></i>Expense</span><span><i class="ln"></i>Net cashflow</span></span></div>
-        <div style="overflow-x:auto"><svg class="chart" id="year-chart" viewBox="0 0 760 260" style="min-width:560px" role="img" aria-label="Monthly income, expense and net cashflow for 2026"></svg></div>
-      </div>
-      <div class="grid g2">
-        <div class="v-card" style="padding:14px 16px">
-          <div class="row" style="justify-content:space-between;margin-bottom:12px"><b>Category breakdown</b><div class="v-seg"><span class="on">Expense</span><span>Income</span></div></div>
-          <div class="donut-wrap">
-            <svg id="donut" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Expense by category, October 2026"></svg>
-            <div class="rank" id="rank"></div>
-          </div>
-          <p class="cap" style="margin:10px 0 0">Click a category to open its transactions. The 8 largest get a slice, and the rest are grouped as Other.</p>
-        </div>
-        <div class="v-card">
-          <div class="v-card-h" style="padding-bottom:10px"><h3>Period comparison</h3><div class="v-input" style="width:auto"><span class="muted">Compare to</span><b>Same days so far</b><i data-lucide="chevron-down" class="muted"></i></div></div>
-          <div class="tbl-wrap" style="border:0;border-radius:0 0 8px 8px">
-            <table class="t">
-              <thead><tr><th></th><th style="text-align:right">Oct 1–26</th><th style="text-align:right">Sep 1–26</th><th style="text-align:right">Difference</th><th style="text-align:right">Change</th></tr></thead>
-              <tbody>
-                <tr><td><b>Income</b></td><td class="money" style="text-align:right">₱4,200.00</td><td class="num" style="text-align:right">₱4,073.70</td><td class="num" style="text-align:right">+₱126.30</td><td style="text-align:right"><span class="pct good">▲ 3.1%</span></td></tr>
-                <tr><td><b>Expense</b></td><td class="money" style="text-align:right">₱2,950.40</td><td class="num" style="text-align:right">₱3,207.00</td><td class="num" style="text-align:right">−₱256.60</td><td style="text-align:right"><span class="pct good">▼ 8.0%</span></td></tr>
-                <tr><td><b>Net cashflow</b></td><td class="money inc" style="text-align:right">+₱1,249.60</td><td class="num" style="text-align:right">+₱866.70</td><td class="num" style="text-align:right">+₱382.90</td><td style="text-align:right"><span class="pct good">▲ 44.2%</span></td></tr>
-                <tr><td>Rent/Housing</td><td class="num" style="text-align:right">₱1,200.00</td><td class="num" style="text-align:right">₱1,200.00</td><td class="num" style="text-align:right">₱0.00</td><td style="text-align:right"><span class="pct none">0.0%</span></td></tr>
-                <tr><td>Food &amp; Groceries</td><td class="num" style="text-align:right">₱520.40</td><td class="num" style="text-align:right">₱486.10</td><td class="num" style="text-align:right">+₱34.30</td><td style="text-align:right"><span class="pct bad">▲ 7.1%</span></td></tr>
-                <tr><td>Dining Out</td><td class="num" style="text-align:right">₱310.00</td><td class="num" style="text-align:right">₱402.50</td><td class="num" style="text-align:right">−₱92.50</td><td style="text-align:right"><span class="pct good">▼ 23.0%</span></td></tr>
-              </tbody>
-            </table>
-          </div>
+      <div class="v-card rpt-card">
+        <h3>Income vs expense</h3>
+        <div style="display:grid;gap:8px">
+          <div class="legend"><span><i class="sq" style="background:var(--income)"></i>Income</span><span><i class="sq" style="background:var(--expense)"></i>Expense</span><span><i class="ln"></i>Net cashflow</span></div>
+          <div style="overflow-x:auto"><svg class="chart" id="year-chart" data-height="272" style="min-width:560px" role="img" aria-label="Monthly income, expense and net cashflow for 2026"></svg></div>
         </div>
       </div>
+      <div class="v-card rpt-card">
+        <div class="row" style="justify-content:space-between"><h3>Category breakdown</h3><div class="v-seg"><span class="on">Expense</span><span>Income</span></div></div>
+        <div class="donut-wrap">
+          <div style="position:relative;width:216px;height:216px"><svg id="donut" viewBox="0 0 216 216" width="216" height="216" role="img" aria-label="Expense by category, October 2026"></svg><div class="donut-c"><span class="cap muted">Total expenses</span><span class="money exp">−₱2,950.40</span></div></div>
+          <div class="rank" id="rank"></div>
+        </div>
+      </div>
+      <div class="v-card rpt-card">
+        <div class="row" style="justify-content:space-between"><h3>Period comparison</h3><span class="row" style="gap:10px"><span class="muted">Compare to</span><div class="v-input" style="width:208px"><span class="grow">Same days so far</span><i data-lucide="chevron-down" class="muted"></i></div></span></div>
+        <div class="tbl-wrap" style="border:0;background:none">
+          <table class="t cmp">
+            <thead><tr><th></th><th>Oct 1–26</th><th>Sep 1–26</th><th>Difference</th><th>Change</th></tr></thead>
+            <tbody>
+              <tr class="tot"><td>Income</td><td class="money">₱4,200.00</td><td class="money">₱4,073.70</td><td class="money">+₱126.30</td><td><span class="pct good">▲ 3.1%</span></td></tr>
+              <tr class="tot"><td>Expense</td><td class="money">₱2,950.40</td><td class="money">₱3,207.00</td><td class="money">−₱256.60</td><td><span class="pct good">▼ 8.0%</span></td></tr>
+              <tr class="tot"><td>Net cashflow</td><td class="money inc">+₱1,249.60</td><td class="money">+₱866.70</td><td class="money">+₱382.90</td><td><span class="pct good">▲ 44.2%</span></td></tr>
+              <tr><td>Rent/Housing</td><td class="money">₱1,200.00</td><td class="money">₱1,200.00</td><td class="money">₱0.00</td><td><span class="pct none">0.0%</span></td></tr>
+              <tr><td>Food &amp; Groceries</td><td class="money">₱520.40</td><td class="money">₱486.10</td><td class="money">+₱34.30</td><td><span class="pct bad">▲ 7.1%</span></td></tr>
+              <tr><td>Dining Out</td><td class="money">₱310.00</td><td class="money">₱402.50</td><td class="money">−₱92.50</td><td><span class="pct good">▼ 23.0%</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <p class="cap" style="margin:0">Click a category to open its transactions. The 8 largest get a slice, and the rest are grouped as Other.</p>
     </div>
 
     <div class="grid g3" style="margin-top:16px">
       <div>
         <h3 class="sub" style="margin-top:0">Recurring <span class="phase">Phase 3</span></h3>
         <div class="preview shot on-surface">
-          <div class="v-row compact" style="border-top:0"><span class="chip" style="--c:var(--cat-12)"><i data-lucide="briefcase"></i></span><div class="what"><b>Salary</b><span>Monthly on the 25th · next Nov 25</span></div><span class="stack" style="gap:2px;justify-items:end"><span class="money inc">+₱4,200.00</span><span class="badge auto">Auto</span></span></div>
-          <div class="v-row compact"><span class="chip" style="--c:var(--cat-11)"><i data-lucide="house"></i></span><div class="what"><b>Rent/Housing</b><span>Monthly on the 1st · next Nov 1</span></div><span class="stack" style="gap:2px;justify-items:end"><span class="money exp">−₱1,200.00</span><span class="badge confirm">Confirm</span></span></div>
-          <div class="v-row compact"><span class="chip" style="--c:var(--cat-9)"><i data-lucide="repeat"></i></span><div class="what"><b>Subscriptions</b><span>Monthly on the 29th · next Oct 29</span></div><span class="stack" style="gap:2px;justify-items:end"><span class="money exp">−₱15.99</span><span class="badge auto">Auto</span></span></div>
-          <div class="v-row compact"><span class="chip" style="--c:var(--cat-8)"><i data-lucide="heart-pulse"></i></span><div class="what"><b>Health &amp; Medical</b><span>Weekly on Mondays</span></div><span class="stack" style="gap:2px;justify-items:end"><span class="money exp">−₱30.00</span><span class="badge paused">Paused</span></span></div>
+          <div class="v-row compact rec" style="border-top:0"><span class="chip" style="--c:var(--cat-12)"><i data-lucide="briefcase"></i></span><div class="what"><b>Salary · Employer</b><span>Monthly on the 25th · next Nov 25</span></div><span class="stack" style="gap:2px;justify-items:end"><span class="money inc">+₱4,200.00</span><span class="badge payday">Payday</span></span><button class="v-btn ghost icon" type="button" aria-label="More actions"><i data-lucide="ellipsis"></i></button></div>
+          <div class="v-row compact rec"><span class="chip" style="--c:var(--cat-11)"><i data-lucide="house"></i></span><div class="what"><b>Rent/Housing · Landlord</b><span>Monthly on the 1st · next Nov 1</span></div><span class="stack" style="gap:2px;justify-items:end"><span class="money exp">−₱1,200.00</span><span class="badge confirm">Confirm</span></span><button class="v-btn ghost icon" type="button" aria-label="More actions"><i data-lucide="ellipsis"></i></button></div>
+          <div class="v-row compact rec"><span class="chip" style="--c:var(--cat-9)"><i data-lucide="repeat"></i></span><div class="what"><b>Subscriptions · Netflix</b><span>Monthly on the 29th · next Oct 29</span></div><span class="stack" style="gap:2px;justify-items:end"><span class="money exp">−₱15.99</span><span class="badge auto">Auto</span></span><button class="v-btn ghost icon" type="button" aria-label="More actions"><i data-lucide="ellipsis"></i></button></div>
+          <div class="v-row compact rec"><span class="chip" style="--c:var(--cat-8)"><i data-lucide="heart-pulse"></i></span><div class="what"><b>Health &amp; Medical · Gym</b><span>Weekly on Mondays</span></div><span class="stack" style="gap:2px;justify-items:end"><span class="money exp">−₱30.00</span><span class="badge paused">Paused</span></span><button class="v-btn ghost icon" type="button" aria-label="More actions"><i data-lucide="ellipsis"></i></button></div>
         </div>
       </div>
       <div>
         <h3 class="sub" style="margin-top:0">Budgets <span class="phase">Phase 3</span></h3>
         <div class="preview stack">
-          <div class="v-card budget-card"><div class="row" style="justify-content:space-between"><span class="chip-name"><span class="chip sm" style="--c:var(--cat-2)"><i data-lucide="shopping-cart"></i></span><b>Food &amp; Groceries</b></span><span class="cap">Monthly</span></div><div class="v-prog-row"><div class="v-progress warn"><i style="width:86.7%"></i></div><span class="cap num">86%</span></div><span class="cap num">₱520.40 of ₱600.00 · ₱79.60 left</span></div>
-          <div class="v-card budget-card"><div class="row" style="justify-content:space-between"><span class="chip-name"><span class="chip sm" style="--c:var(--cat-4)"><i data-lucide="shopping-bag"></i></span><b>Shopping</b></span><span class="cap">Monthly</span></div><div class="v-prog-row"><div class="v-progress over"><i style="width:100%"></i></div><span class="cap num">120%</span></div><span class="cap num" style="color:var(--danger)">₱180.00 of ₱150.00 · ₱30.00 over</span></div>
-          <div class="v-card budget-card"><div class="row" style="justify-content:space-between"><span class="chip-name"><i data-lucide="layers" class="muted"></i><b>All spending</b></span><span class="cap">Monthly</span></div><div class="v-prog-row"><div class="v-progress warn"><i style="width:84.3%"></i></div><span class="cap num">84%</span></div><span class="cap num">₱2,950.40 of ₱3,500.00 · ₱549.60 left</span></div>
+          <div class="v-item"><div class="hd"><b class="chip-name"><span class="chip sm" style="--c:var(--cat-2)"><i data-lucide="shopping-cart"></i></span>Food &amp; Groceries</b><span class="cap">Monthly</span><button class="v-btn ghost icon" type="button" aria-label="More actions for Food &amp; Groceries"><i data-lucide="ellipsis"></i></button></div><div class="v-prog-row"><div class="v-progress warn"><i style="width:86.7%"></i></div><span class="pc">86%</span></div><span class="cap num">₱520.40 of ₱600.00 · ₱79.60 left</span></div>
+          <div class="v-item"><div class="hd"><b class="chip-name"><span class="chip sm" style="--c:var(--cat-4)"><i data-lucide="shopping-bag"></i></span>Shopping</b><span class="cap">Monthly</span><button class="v-btn ghost icon" type="button" aria-label="More actions for Shopping"><i data-lucide="ellipsis"></i></button></div><div class="v-prog-row"><div class="v-progress over"><i style="width:100%"></i></div><span class="pc">120%</span></div><span class="cap num" style="color:var(--danger)">₱180.00 of ₱150.00 · ₱30.00 over</span></div>
+          <div class="v-item"><div class="hd"><b class="chip-name"><span class="chip sm" style="--c:var(--muted-foreground)"><i data-lucide="layers"></i></span>All spending</b><span class="cap">Monthly</span><button class="v-btn ghost icon" type="button" aria-label="More actions for All spending"><i data-lucide="ellipsis"></i></button></div><div class="v-prog-row"><div class="v-progress warn"><i style="width:84.3%"></i></div><span class="pc">84%</span></div><span class="cap num">₱2,950.40 of ₱3,500.00 · ₱549.60 left</span></div>
         </div>
       </div>
       <div>
         <h3 class="sub" style="margin-top:0">Goals <span class="phase">Phase 3</span></h3>
         <div class="preview stack">
-          <div class="v-card goal-card"><b>Emergency fund</b><span class="cap">Bank · by Jun 30, 2027</span><div class="v-prog-row"><div class="v-progress"><i style="width:84.1%"></i></div><span class="cap num">84%</span></div><span class="cap num">₱8,410.75 of ₱10,000.00 · ₱1,589.25 left</span><span class="cap num"><b style="color:var(--foreground)">Save ₱176.59/month</b> to reach it on time</span></div>
-          <div class="v-card goal-card"><div class="row" style="justify-content:space-between"><b>Concert tickets</b><span class="badge ok"><i data-lucide="check" class="s14"></i>Achieved</span></div><span class="cap">E-wallet</span><div class="v-prog-row"><div class="v-progress"><i style="width:100%;background:var(--success)"></i></div><span class="cap num">100%</span></div><span class="cap num">₱150.00 of ₱150.00 · ₱0.00 left</span></div>
+          <div class="v-item"><div class="hd"><b>Emergency fund</b><button class="v-btn ghost icon" type="button" aria-label="More actions for Emergency fund"><i data-lucide="ellipsis"></i></button></div><span class="cap">Bank · by Jun 30, 2027</span><div class="v-prog-row"><div class="v-progress"><i style="width:84.1%"></i></div><span class="pc">84%</span></div><span class="cap num">₱8,410.75 of ₱10,000.00 · ₱1,589.25 left</span><span class="cap num" style="color:var(--foreground);font-weight:600">Save ₱176.59/month to reach it on time</span></div>
+          <div class="v-item"><div class="hd"><b>Concert tickets</b><span class="badge ok">Achieved</span><button class="v-btn ghost icon" type="button" aria-label="More actions for Concert tickets"><i data-lucide="ellipsis"></i></button></div><span class="cap">E-wallet</span><div class="v-prog-row"><div class="v-progress"><i style="width:100%;background:var(--success)"></i></div><span class="pc">100%</span></div><span class="cap num">₱150.00 of ₱150.00 · ₱0.00 left</span></div>
         </div>
       </div>
     </div>
@@ -658,62 +713,69 @@ svg.chart .grid-l { stroke: var(--hairline); stroke-width: 1; }
     <h3 class="sub" id="debt-free">Debt-free <span class="phase">Phase 4</span></h3>
     <div class="preview stack">
       <div class="v-card" style="padding:16px 18px;display:grid;gap:8px">
-        <div class="row" style="justify-content:space-between"><b style="font-size:18px;line-height:28px">Debt-free on Mon, Jun 28, 2027</b><span class="cap num">245 days to go</span></div>
-        <div class="v-prog-row"><span class="cap num" style="width:230px"><span class="money" style="color:var(--foreground)">₱9,000.00</span> left · ₱3,000.00 paid</span><div class="v-progress"><i style="width:25%"></i></div><span class="cap num" style="width:64px;text-align:right">25% paid</span></div>
+        <div class="row" style="justify-content:space-between;align-items:baseline"><h3 style="margin:0;font-size:16px;line-height:24px;font-weight:600">Debt-free on Mon, Jun 28, 2027</h3><span class="cap num">245 days to go</span></div>
+        <div class="row" style="gap:16px;flex-wrap:nowrap"><span class="cap num" style="white-space:nowrap"><b style="color:var(--foreground);font-weight:600">₱9,000.00</b> left · ₱3,000.00 paid</span><div class="v-prog-row" style="flex:1"><div class="v-progress"><i style="width:25%"></i></div><span class="cap num" style="white-space:nowrap">25% paid</span></div></div>
         <span class="cap num">117 days since your last new loan · ₱1,200.00 in interest</span>
       </div>
       <div class="grid g2">
         <div class="v-card">
-          <div class="v-card-h"><h3>Loans</h3><button class="v-btn primary sm" type="button"><i data-lucide="plus"></i>Add loan</button></div>
-          <div style="padding:6px 16px 16px;display:grid;gap:10px">
-            <div class="v-card budget-card" style="box-shadow:none"><div class="row" style="justify-content:space-between"><b>E-wallet loan</b><span class="cap">E-wallet · 3 of 12 paid</span></div><div class="v-prog-row"><div class="v-progress"><i style="width:25%"></i></div><span class="cap num">25%</span></div><span class="cap num">₱9,000.00 left · ₱1,200.00 interest</span><span class="cap num">Next <b style="color:var(--foreground)">₱1,000.00</b> due Wed, Oct 28</span></div>
-            <span class="cap"><i data-lucide="chevron-right" class="s14"></i> Show archived (1)</span>
+          <div class="v-card-h" style="padding-bottom:10px"><h3>Loans</h3><button class="v-btn primary sm" type="button"><i data-lucide="plus"></i>Add loan</button></div>
+          <div style="padding:0 18px 18px;display:grid;gap:12px">
+            <div class="v-item">
+              <div class="hd"><b>E-wallet loan</b><button class="v-btn ghost icon" type="button" aria-label="More actions for E-wallet loan"><i data-lucide="ellipsis"></i></button></div>
+              <span class="cap">E-wallet · 3 of 12 paid</span>
+              <div class="v-prog-row"><div class="v-progress"><i style="width:25%"></i></div><span class="pc">25%</span></div>
+              <span class="cap num">₱9,000.00 left · ₱1,200.00 interest</span>
+              <span class="cap num">Next <b style="color:var(--foreground);font-weight:600">₱1,000.00</b> due Wed, Oct 28</span>
+            </div>
+            <span class="cap row" style="gap:6px"><i data-lucide="chevron-right" class="s14"></i>Show archived (1)</span>
           </div>
         </div>
         <div class="v-card">
-          <div class="v-card-h"><h3>Before you borrow</h3></div>
-          <div style="padding:6px 18px 16px;display:grid;gap:10px">
-            <div class="row" style="gap:8px"><div class="v-field" style="flex:1"><span class="v-label">Payment</span><div class="v-input amount">1,500.00</div></div><div class="v-field" style="width:90px"><span class="v-label">How many</span><div class="v-input amount">12</div></div><div class="v-field" style="width:140px"><span class="v-label">First payment</span><div class="v-input"><span class="grow">11/15/2026</span></div></div></div>
+          <div class="v-card-h" style="padding-bottom:10px"><h3>Before you borrow</h3></div>
+          <div style="padding:0 18px 16px;display:grid;gap:12px">
+            <div class="row" style="gap:8px;flex-wrap:nowrap"><div class="v-field" style="flex:2"><span class="v-label">Payment</span><div class="v-input amount">1,500.00</div></div><div class="v-field" style="flex:1"><span class="v-label">How many</span><div class="v-input amount">12</div></div><div class="v-field" style="flex:2"><span class="v-label">First payment</span><div class="v-input"><span class="grow">11/15/2026</span><i data-lucide="calendar-days" class="muted"></i></div></div></div>
             <div><button class="v-btn secondary sm" type="button">Try it</button></div>
             <div class="stack" style="gap:4px">
-              <span class="cap num">Debt-free: <b style="color:var(--foreground)">Jun 28, 2027 → Oct 15, 2027</b> (109 days later)</span>
-              <span class="cap num">Safe to spend now: <b style="color:var(--foreground)">₱3,508.77 → ₱0.00</b></span>
-              <span class="cap num" style="color:var(--danger)"><i data-lucide="triangle-alert" class="s14"></i> Dec 25, 2026 – Jan 24, 2027 would run short by ₱991.23</span>
+              <span class="cap num">Debt-free: <b style="color:var(--foreground);font-weight:600">Jun 28, 2027 → Oct 15, 2027</b> (109 days later)</span>
+              <span class="cap num">Safe to spend now: <b style="color:var(--foreground);font-weight:600">₱3,508.77 → ₱0.00</b></span>
+              <span class="cap num" style="display:flex;gap:4px;align-items:center;color:var(--danger);font-weight:600"><i data-lucide="triangle-alert" class="s14"></i>Dec 25, 2026 – Jan 24, 2027 would run short by ₱991.23</span>
             </div>
           </div>
         </div>
       </div>
-      <div class="v-card">
-        <div class="v-card-h"><h3>Money freed up</h3></div>
-        <div class="v-acct" style="grid-template-columns:minmax(0,1fr) auto"><div><b>October 2026</b><div class="sub">This month</div></div><span class="money">₱1,000.00 to loans</span></div>
-        <div class="v-acct" style="grid-template-columns:minmax(0,1fr) auto"><div><b>June 2027</b><div class="sub">The last payment</div></div><span class="money">₱1,000.00 to loans</span></div>
-        <div class="v-acct" style="grid-template-columns:minmax(0,1fr) auto"><div><b>July 2027</b><div class="sub">₱1,000.00 less than this month</div></div><span class="money">₱0.00</span></div>
+      <div class="v-card" style="padding-bottom:8px">
+        <div class="v-card-h" style="padding-bottom:10px"><h3>Money freed up</h3></div>
+        <div class="mf"><div><b>October 2026</b><span class="cap">This month</span></div><b class="num">₱1,000.00 to loans</b></div>
+        <div class="mf"><div><b>June 2027</b><span class="cap">The last payment</span></div><b class="num">₱1,000.00 to loans</b></div>
+        <div class="mf"><div><b>July 2027</b><span class="cap num">₱1,000.00 less than this month</span></div><b class="num">₱0.00</b></div>
       </div>
       <span class="cap">One active loan of 12 payments of ₱1,000.00 from E-wallet, borrowed Jul 1 as ₱10,800.00. The 3 from before the app are "paid before". Before you borrow tries 12 payments of ₱1,500.00 from Nov 15: the third one lands in the lowest pay window, which would then run short.</span>
     </div>
 
     <h3 class="sub" id="forecast">Forecast <span class="phase">Phase 4</span></h3>
     <div class="preview stack">
-      <div class="v-card v-stat">
-        <span class="lab">Safe to spend until Tue, Nov 24</span>
+      <div class="v-card" style="display:grid;gap:4px;padding:16px 18px">
+        <span class="muted">Safe to spend until Tue, Nov 24</span>
         <span class="display">₱3,508.77</span>
-        <span class="cap num">₱116.95 a day · ₱2,944.28 held back for Dec 25, 2026 – Jan 24, 2027</span>
+        <span class="cap num">₱116.95 a day · 30 days left</span>
+        <span class="cap num">₱2,944.28 held back for Dec 25, 2026 – Jan 24, 2027</span>
       </div>
       <div class="row"><div class="v-toolbar"><div class="v-seg"><span class="on">Pay windows</span><span>Months</span></div></div></div>
-      <div class="v-card">
-        <div class="tbl-wrap" style="border:0;border-radius:19px">
-          <table class="t">
-            <thead><tr><th>Window</th><th style="text-align:right">Start</th><th style="text-align:right">Pay in</th><th style="text-align:right">Bills</th><th style="text-align:right">Left</th></tr></thead>
+      <div class="v-card" style="overflow:hidden">
+        <div class="tbl-wrap" style="border:0;background:none;border-radius:0">
+          <table class="t fc">
+            <thead><tr><th>Window</th><th>Start</th><th>Pay in</th><th>Bills</th><th>Left</th></tr></thead>
             <tbody>
-              <tr><td>Oct 26 – Nov 24</td><td class="num" style="text-align:right">₱8,880.75</td><td class="num" style="text-align:right">—</td><td class="num" style="text-align:right">₱2,427.70</td><td class="money" style="text-align:right">₱6,453.05</td></tr>
-              <tr><td>Nov 25 – Dec 24</td><td class="num" style="text-align:right">₱6,453.05</td><td class="num" style="text-align:right">₱4,200.00</td><td class="num" style="text-align:right">₱2,628.29</td><td class="money" style="text-align:right">₱8,024.76</td></tr>
-              <tr><td><i data-lucide="chevron-down" class="s14 muted"></i> Dec 25, 2026 – Jan 24, 2027 <span class="badge auto">lowest</span></td><td class="num" style="text-align:right">₱8,024.76</td><td class="num" style="text-align:right">₱4,200.00</td><td class="num" style="text-align:right">₱8,715.99</td><td class="money" style="text-align:right">₱3,508.77</td></tr>
-              <tr style="background:var(--wash)"><td class="cap" style="padding-left:28px">Fri, Dec 25 · Salary (expected)</td><td class="cap">Bank</td><td></td><td></td><td class="money inc" style="text-align:right">+₱4,200.00</td></tr>
-              <tr style="background:var(--wash)"><td class="cap" style="padding-left:28px">Mon, Dec 28 · E-wallet loan</td><td class="cap">E-wallet</td><td></td><td></td><td class="money exp" style="text-align:right">−₱1,000.00</td></tr>
-              <tr style="background:var(--wash)"><td class="cap" style="padding-left:28px">Fri, Jan 1 · Rent/Housing</td><td class="cap">Bank</td><td></td><td></td><td class="money exp" style="text-align:right">−₱1,200.00</td></tr>
-              <tr style="background:var(--wash)"><td class="cap" style="padding-left:28px">Tue, Jan 5 · Credit card payment</td><td class="cap">Credit card</td><td></td><td></td><td class="money exp" style="text-align:right">−₱15.99</td></tr>
-              <tr style="background:var(--wash)"><td class="cap" style="padding-left:28px">Sun, Jan 10 · Insurance · yearly</td><td class="cap">Bank</td><td></td><td></td><td class="money exp" style="text-align:right">−₱6,500.00</td></tr>
-              <tr><td>Jan 25 – Feb 24, 2027</td><td class="num" style="text-align:right">₱3,508.77</td><td class="num" style="text-align:right">₱4,200.00</td><td class="num" style="text-align:right">₱2,215.99</td><td class="money" style="text-align:right">₱5,492.78</td></tr>
+              <tr><td><span class="fc-w"><i data-lucide="chevron-right" class="s14 muted"></i>Oct 26 – Nov 24</span></td><td class="money">₱8,880.75</td><td>—</td><td>₱2,427.70</td><td class="money">₱6,453.05</td></tr>
+              <tr><td><span class="fc-w"><i data-lucide="chevron-right" class="s14 muted"></i>Nov 25 – Dec 24</span></td><td class="money">₱6,453.05</td><td>₱4,200.00</td><td>₱2,628.29</td><td class="money">₱8,024.76</td></tr>
+              <tr><td><span class="fc-w"><i data-lucide="chevron-right" class="s14 muted" style="transform:rotate(90deg)"></i>Dec 25, 2026 – Jan 24, 2027 <span class="badge auto">lowest</span></span></td><td class="money">₱8,024.76</td><td>₱4,200.00</td><td>₱8,715.99</td><td class="money">₱3,508.77</td></tr>
+              <tr class="mv"><td>Fri, Dec 25 · Salary (expected)</td><td colspan="3" class="muted" style="text-align:left">Bank</td><td class="money inc">+₱4,200.00</td></tr>
+              <tr class="mv"><td>Mon, Dec 28 · E-wallet loan</td><td colspan="3" class="muted" style="text-align:left">E-wallet</td><td class="money exp">−₱1,000.00</td></tr>
+              <tr class="mv"><td>Fri, Jan 1 · Rent/Housing</td><td colspan="3" class="muted" style="text-align:left">Bank</td><td class="money exp">−₱1,200.00</td></tr>
+              <tr class="mv"><td>Tue, Jan 5 · Credit card payment</td><td colspan="3" class="muted" style="text-align:left">Credit card</td><td class="money exp">−₱15.99</td></tr>
+              <tr class="mv"><td>Sun, Jan 10 · Insurance · yearly</td><td colspan="3" class="muted" style="text-align:left">Bank</td><td class="money exp">−₱6,500.00</td></tr>
+              <tr><td><span class="fc-w"><i data-lucide="chevron-right" class="s14 muted"></i>Jan 25 – Feb 24, 2027</span></td><td class="money">₱3,508.77</td><td>₱4,200.00</td><td>₱2,215.99</td><td class="money">₱5,492.78</td></tr>
             </tbody>
           </table>
         </div>
@@ -819,7 +881,7 @@ svg.chart .grid-l { stroke: var(--hairline); stroke-width: 1; }
             <div class="ci-body" role="radiogroup" aria-label="Focus">
               <div class="v-offer" role="radio" aria-checked="false"><b>Log on at least 20 days this month</b><span class="cap">Helps your Habit stat</span><span class="tick"><i data-lucide="check"></i></span></div>
               <div class="v-offer on" role="radio" aria-checked="true"><b>Pay E-wallet loan by Sat, Nov 28</b><span class="cap">Helps your Bills stat</span><span class="tick"><i data-lucide="check"></i></span></div>
-              <div class="v-offer" role="radio" aria-checked="false"><b class="num">Stay under your ₱3,000.00 soft level this cycle</b><span class="cap">Helps your Card stat</span><span class="tick"><i data-lucide="check"></i></span></div>
+              <div class="v-offer" role="radio" aria-checked="false"><b class="num">Stay under your ₱3,000.00 soft level this month</b><span class="cap">Helps your Card stat</span><span class="tick"><i data-lucide="check"></i></span></div>
             </div>
             <div class="ci-foot"><button class="v-btn secondary" type="button">Back</button><button class="v-btn primary" type="button">Finish</button></div>
           </div>
@@ -840,7 +902,7 @@ svg.chart .grid-l { stroke: var(--hairline); stroke-width: 1; }
                 <div class="lv-badge"><span class="lv-hex" data-level="7"></span><span class="nm">Level 7 · Two weeks ahead</span></div>
                 <div class="lv-path" data-level="7" aria-label="Level path"></div>
                 <div style="display:grid;gap:8px">
-                  <h3 style="margin:0;font-size:16px;line-height:24px">Next: Level 8 · Debt-free</h3>
+                  <h3 style="margin:0;font-size:16px;line-height:24px;font-weight:600">Next: Level 8 · Debt-free</h3>
                   <ul class="lv-check">
                     <li><i data-lucide="circle" class="unmet"></i><span class="num">Pay off every loan <span class="muted">· ₱8,000.00 left</span></span></li>
                     <li><i data-lucide="check" class="met"></i><span>90 days without a new loan</span></li>
@@ -848,10 +910,10 @@ svg.chart .grid-l { stroke: var(--hairline); stroke-width: 1; }
                 </div>
                 <span class="num">Next best move: pay off your loans, ₱8,000.00 left.</span>
               </div>
-              <div class="cols c2">
-                <div class="v-card">
-                  <div class="v-card-h"><h3>Stats</h3></div>
-                  <div style="display:grid;grid-template-columns:280px minmax(0,1fr);gap:24px;padding:12px 20px 4px">
+              <div class="cols c2e">
+                <div class="v-card lv-card">
+                  <h3>Stats</h3>
+                  <div style="display:grid;grid-template-columns:280px minmax(0,1fr);gap:12px">
                     <svg class="v-hex" data-stats="100,100,100,71,83,92" data-prev="100,100,100,71,93,92" role="img" aria-label="Stats: Cashflow 100, Bills 100, Card 100, Debt 71, Savings 83, Habit 92"></svg>
                     <div class="v-scores">
                       <div class="r"><span>Cashflow</span><b>100</b><span class="pct none">—</span><svg class="v-trend" data-points="92,95,100,100,100,100,100,100,100,100,100,100" aria-hidden="true"></svg></div>
@@ -862,11 +924,11 @@ svg.chart .grid-l { stroke: var(--hairline); stroke-width: 1; }
                       <div class="r"><span>Habit</span><b>92</b><span class="pct none">—</span><svg class="v-trend" data-points="70,74,78,80,82,85,85,88,88,90,92,92" aria-hidden="true"></svg></div>
                     </div>
                   </div>
-                  <p style="margin:0;padding:8px 20px 18px">Weakest: Debt. Loan payments are due this month.</p>
+                  <p style="margin:0">Weakest: Debt. Loan payments are due this month.</p>
                 </div>
-                <div class="v-card">
-                  <div class="v-card-h"><h3>Focus</h3></div>
-                  <div style="padding:0 18px 18px;display:grid;gap:14px">
+                <div class="v-card lv-card" style="gap:16px">
+                  <h3>Focus</h3>
+                  <div style="display:contents">
                     <div class="v-focus flat">
                       <div class="fr"><i data-lucide="target"></i><span class="txt">This month's focus: Pay E-wallet loan by Wed, Oct 28 <span class="muted">· paid Oct 28</span></span></div>
                       <div class="fr"><i data-lucide="target"></i><span class="txt num">This week's focus: Keep Food &amp; Groceries under ₱96.40 <span class="muted">· ₱116.30 so far</span></span><div class="v-progress over"><i style="width:100%"></i></div><span class="pc">120%</span></div>
@@ -892,19 +954,18 @@ svg.chart .grid-l { stroke: var(--hairline); stroke-width: 1; }
   <section class="s" id="states">
     <h2><span class="sec-no">§9</span> Screen states</h2>
     <div class="grid g2">
-      <div class="preview on-surface"><p class="preview-label"><span>No transactions yet · dashboard</span></p><div class="v-empty"><i data-lucide="receipt" class="s24"></i><b>No transactions yet</b><span class="muted">Press <span class="kbd">Ctrl</span> <span class="kbd">N</span> to add your first one.</span><button class="v-btn primary" type="button"><i data-lucide="plus"></i>Add transaction</button></div></div>
-      <div class="preview on-surface"><p class="preview-label"><span>Nothing in this period</span></p><div class="v-empty"><i data-lucide="calendar-x" class="s24"></i><b>Nothing recorded for March 2025</b><button class="v-btn secondary" type="button">Go to today</button></div></div>
-      <div class="preview on-surface"><p class="preview-label"><span>No filter matches</span></p><div class="v-empty"><i data-lucide="search-x" class="s24"></i><b>No transactions match these filters</b><button class="v-btn secondary" type="button">Clear filters</button></div></div>
-      <div class="preview on-surface"><p class="preview-label"><span>Error loading data</span></p><div class="v-empty"><i data-lucide="cloud-alert" class="s24" style="color:var(--danger)"></i><b>Couldn't load your transactions</b><span class="muted">The details are in the log.</span><button class="v-btn secondary" type="button"><i data-lucide="rotate-cw"></i>Retry</button></div></div>
+      <div class="preview on-surface"><p class="preview-label"><span>No transactions yet · dashboard</span></p><div class="v-empty"><i data-lucide="receipt-text" class="s24"></i><span>No transactions yet. Press Ctrl+N to add your first one.</span><button class="v-btn primary" type="button"><i data-lucide="plus"></i>Add transaction</button></div></div>
+      <div class="preview on-surface"><p class="preview-label"><span>Nothing in this period</span></p><div class="v-empty"><i data-lucide="calendar-x" class="s24"></i><span>Nothing recorded for March 2025.</span><button class="v-btn secondary" type="button">Go to today</button></div></div>
+      <div class="preview on-surface"><p class="preview-label"><span>No filter matches</span></p><div class="v-empty"><i data-lucide="search-x" class="s24"></i><span>No transactions match these filters.</span><button class="v-btn secondary" type="button">Clear filters</button></div></div>
+      <div class="preview on-surface"><p class="preview-label"><span>Error loading data</span></p><div class="v-empty"><i data-lucide="circle-alert" class="s24"></i><span>This couldn't be loaded. The details are in the error log.</span><button class="v-btn secondary" type="button"><i data-lucide="rotate-cw"></i>Retry</button></div></div>
     </div>
     <div class="preview on-surface" style="margin-top:16px">
       <p class="preview-label"><span>App can't start · full window</span></p>
-      <div class="err-screen">
-        <i data-lucide="database-zap" class="s24" style="color:var(--danger)"></i>
-        <b style="font-size:18px;line-height:28px">Jobert's Vault couldn't start</b>
-        <code>%APPDATA%\com.jobertsvault.app\jobertsvault.db</code>
-        <span class="muted">Error: file is not a database</span>
-        <div class="row" style="justify-content:center"><button class="v-btn secondary" type="button">Check for updates</button><button class="v-btn primary" type="button"><i data-lucide="folder-open"></i>Open data folder</button></div>
+      <div class="v-card err-screen">
+        <div class="row" style="gap:12px;flex-wrap:nowrap"><img src="../../assets/brand/logo.svg" width="40" height="40" alt=""><h3 style="margin:0;font-size:24px;line-height:32px;font-weight:700;letter-spacing:-0.02em">Jobert's Vault couldn't start</h3></div>
+        <p style="margin:0">file is not a database</p>
+        <div style="display:grid;gap:4px"><span class="v-label">Database</span><code>%APPDATA%\com.jobertsvault.app\jobertsvault.db</code></div>
+        <div class="row" style="justify-content:space-between;align-items:flex-start"><button class="v-btn secondary" type="button"><i data-lucide="refresh-cw"></i>Check for updates</button><button class="v-btn secondary" type="button"><i data-lucide="folder-open"></i>Open data folder</button></div>
       </div>
     </div>
   </section>
@@ -981,58 +1042,47 @@ svg.chart .grid-l { stroke: var(--hairline); stroke-width: 1; }
     return e;
   }
 
-  // Dashboard mini chart: daily income and expense, October 1–26 (expenses add up to ₱2,950.40)
-  (function () {
-    var svg = document.getElementById("mini-chart");
-    var exp = [1200, 42.10, 120, 140, 64, 38.50, 96.40, 25, 62.30, 180, 126.30, 54.80, 30, 69.60, 48.20, 75, 50, 100, 33.40, 58.90, 41.70, 66, 72.30, 38.20, 32.50, 85.20];
-    var inc = {}; inc[25] = 4200;
-    var L = 40, R = 8, T = 6, B = 22, W = 680 - L - R, H = 150 - T - B, max = 4500, slot = W / 31;
-    function y(v) { return T + H - (v / max) * H; }
-    [0, 2000, 4000].forEach(function (t) {
-      svg.appendChild(el("line", { x1: L, x2: L + W, y1: y(t), y2: y(t), class: "grid-l" }));
-      svg.appendChild(el("text", { x: L - 6, y: y(t) + 4, "text-anchor": "end" }, t === 0 ? "₱0" : "₱" + t / 1000 + "k"));
+  // IncomeExpenseChart, as Recharts draws it: a 64 px y axis, income bars up and expense bars down in one
+  // column of at most 24 px (rounded at the far end), net cashflow as a line, labels at 12 px
+  function money(v) { return (v < 0 ? "−₱" : "₱") + (Math.abs(v) >= 1000 ? +(Math.abs(v) / 1000).toFixed(1) + "k" : Math.abs(v)); }
+  function barChart(svg, cats, inc, exp, ticks, every) {
+    var W = svg.clientWidth || 1120, H = +svg.getAttribute("data-height");
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H); svg.style.height = H + "px";
+    var L = 64, R = W - 4, T = 4, B = H - 30, lo = ticks[0], hi = ticks[ticks.length - 1], band = (R - L) / cats.length;
+    function y(v) { return T + (hi - v) / (hi - lo) * (B - T); }
+    ticks.forEach(function (t) {
+      svg.appendChild(el("line", { x1: L, x2: R, y1: y(t), y2: y(t), class: t === 0 ? "zero" : "grid-l" }));
+      svg.appendChild(el("text", { x: L - 8, y: y(t), dy: "0.355em", "text-anchor": "end" }, money(t)));
     });
-    for (var d = 1; d <= 31; d++) {
-      var x = L + (d - 1) * slot;
-      if (d <= 26) {
-        var e = exp[d - 1] || 0, i = inc[d] || 0, bw = Math.max(3, slot / 2 - 2);
-        if (i) svg.appendChild(el("rect", { x: x + slot / 2 - bw - 0.5, y: y(i), width: bw, height: Math.max(1, y(0) - y(i)), rx: 1.5, fill: "var(--income)" }));
-        if (e) svg.appendChild(el("rect", { x: x + slot / 2 + 0.5, y: y(e), width: bw, height: Math.max(1, y(0) - y(e)), rx: 1.5, fill: "var(--expense)" }));
-      }
-      if (d === 1 || d === 8 || d === 15 || d === 22 || d === 29) svg.appendChild(el("text", { x: x + slot / 2, y: T + H + 16, "text-anchor": "middle" }, "Oct " + d));
+    var bw = Math.min(24, band * 0.8), pts = [];
+    function bar(x, v, color) {
+      var y0 = y(0), y1 = y(v), r = Math.min(4, Math.abs(y1 - y0)), d = v > 0 ? 1 : -1;
+      svg.appendChild(el("path", { fill: color, d: "M" + x + "," + y0 + "V" + (y1 + d * r) + "A" + r + "," + r + " 0 0 " + (d > 0 ? 1 : 0) + " " + (x + r) + "," + y1 + "H" + (x + bw - r) + "A" + r + "," + r + " 0 0 " + (d > 0 ? 1 : 0) + " " + (x + bw) + "," + (y1 + d * r) + "V" + y0 + "Z" }));
     }
+    cats.forEach(function (c, k) {
+      var cx = L + band * k + band / 2;
+      if (k < exp.length) {
+        if (inc[k]) bar(cx - bw / 2, inc[k], "var(--income)");
+        if (exp[k]) bar(cx - bw / 2, -exp[k], "var(--expense)");
+        pts.push(cx.toFixed(1) + "," + y((inc[k] || 0) - exp[k]).toFixed(1));
+      }
+      if (k % every === 0) svg.appendChild(el("text", { x: cx, y: B + 8, dy: "0.71em", "text-anchor": "middle" }, c));
+    });
+    svg.appendChild(el("polyline", { points: pts.join(" "), fill: "none", stroke: "var(--primary)", "stroke-width": 2, "stroke-linejoin": "round" }));
+  }
+
+  // Dashboard: October 1–26 by day (expenses add up to ₱2,950.40)
+  (function () {
+    var exp = [1200, 42.10, 120, 140, 64, 38.50, 96.40, 25, 62.30, 180, 126.30, 54.80, 30, 69.60, 48.20, 75, 50, 100, 33.40, 58.90, 41.70, 66, 72.30, 38.20, 32.50, 85.20];
+    var inc = []; inc[24] = 4200;
+    var days = []; for (var d = 1; d <= 31; d++) days.push("Oct " + d);
+    barChart(document.getElementById("mini-chart"), days, inc, exp, [-1500, 0, 1500, 3000, 4500], 2);
   })();
 
-  // Reports: monthly income, expense and net cashflow for 2026 (October is to date)
+  // Reports: 2026 by month (October is to date)
   (function () {
-    var svg = document.getElementById("year-chart");
-    var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-    var inc = [4200, 4200, 4350, 4200, 4200, 4650, 4200, 4200, 4200, 4200];
-    var exp = [3120, 2890, 3310, 2760, 3050, 3420, 2980, 3140, 3360, 2950.40];
-    var L = 48, R = 12, T = 10, B = 28, W = 760 - L - R, H = 260 - T - B, max = 5000, slot = W / 12;
-    function y(v) { return T + H - (v / max) * H; }
-    for (var t = 0; t <= 5000; t += 1000) {
-      svg.appendChild(el("line", { x1: L, x2: L + W, y1: y(t), y2: y(t), class: "grid-l" }));
-      svg.appendChild(el("text", { x: L - 8, y: y(t) + 4, "text-anchor": "end" }, t === 0 ? "₱0" : "₱" + t / 1000 + "k"));
-    }
-    var pts = [];
-    months.forEach(function (m, k) {
-      var cx = L + k * slot + slot / 2, bw = 16;
-      if (k < inc.length) {
-        svg.appendChild(el("rect", { x: cx - bw - 1, y: y(inc[k]), width: bw, height: y(0) - y(inc[k]), rx: 2, fill: "var(--income)" }));
-        svg.appendChild(el("rect", { x: cx + 1, y: y(exp[k]), width: bw, height: y(0) - y(exp[k]), rx: 2, fill: "var(--expense)" }));
-        pts.push([cx, y(inc[k] - exp[k])]);
-      }
-      var lab = el("text", { x: cx, y: T + H + 18, "text-anchor": "middle" }, m);
-      svg.appendChild(lab);
-    });
-    svg.appendChild(el("polyline", { points: pts.map(function (p) { return p.join(","); }).join(" "), fill: "none", stroke: "var(--primary)", "stroke-width": 2, "stroke-linejoin": "round" }));
-    pts.forEach(function (p, k) {
-      var last = k === pts.length - 1;
-      svg.appendChild(el("circle", { cx: p[0], cy: p[1], r: last ? 4.5 : 3, fill: last ? "var(--primary)" : "var(--glass-strong)", stroke: "var(--primary)", "stroke-width": 2 }));
-    });
-    var lp = pts[pts.length - 1];
-    svg.appendChild(el("text", { x: lp[0] + 8, y: lp[1] - 8, style: "fill:var(--foreground);font-weight:600" }, "+₱1,249.60"));
+    barChart(document.getElementById("year-chart"), ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+      [4200, 4200, 4350, 4200, 4200, 4650, 4200, 4200, 4200, 4200], [3120, 2890, 3310, 2760, 3050, 3420, 2980, 3140, 3360, 2950.40], [-4000, -2000, 0, 2000, 4000, 6000], 1);
   })();
 
   // Reports: October expense by category (adds up to ₱2,950.40)
@@ -1043,20 +1093,18 @@ svg.chart .grid-l { stroke: var(--hairline); stroke-width: 1; }
       ["Health & Medical", 120, "cat-8", "heart-pulse"], ["Phone", 69.60, "cat-5", "smartphone"], ["Other (2 categories)", 114, null, "ellipsis"]
     ];
     var total = data.reduce(function (s, d) { return s + d[1]; }, 0);
-    var svg = document.getElementById("donut"), r = 70, C = 2 * Math.PI * r, off = 0;
-    svg.appendChild(el("circle", { cx: 100, cy: 100, r: r, fill: "none", stroke: "var(--wash)", "stroke-width": 26 }));
+    // As Recharts' Pie: 106 px out, 72 px in, inside a 216 px square
+    var svg = document.getElementById("donut"), r = 89, C = 2 * Math.PI * r, off = 0;
     data.forEach(function (d) {
       var len = (d[1] / total) * C, color = d[2] ? "var(--" + d[2] + ")" : "var(--muted-foreground)";
-      svg.appendChild(el("circle", { cx: 100, cy: 100, r: r, fill: "none", stroke: color, "stroke-width": 26,
-        "stroke-dasharray": Math.max(0.5, len - 1.5) + " " + (C - Math.max(0.5, len - 1.5)), "stroke-dashoffset": -off, transform: "rotate(-90 100 100)" }));
+      svg.appendChild(el("circle", { cx: 108, cy: 108, r: r, fill: "none", stroke: color, "stroke-width": 34,
+        "stroke-dasharray": len + " " + (C - len), "stroke-dashoffset": -off, transform: "rotate(-90 108 108)" }));
       off += len;
     });
-    svg.appendChild(el("text", { x: 100, y: 98, "text-anchor": "middle", style: "fill:var(--foreground);font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;font-family:var(--font-ui)" }, "₱2,950.40"));
-    svg.appendChild(el("text", { x: 100, y: 116, "text-anchor": "middle", style: "fill:var(--muted-foreground);font-size:11px;font-family:var(--font-ui)" }, "October expense"));
-    function fmt(v) { return "₱" + v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+    function fmt(v) { return "−₱" + v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
     document.getElementById("rank").innerHTML = data.map(function (d) {
-      var chip = d[2] ? '<span class="chip sm" style="--c:var(--' + d[2] + ')"><i data-lucide="' + d[3] + '"></i></span>' : '<span class="chip sm" style="--c:var(--muted-foreground)"><i data-lucide="ellipsis"></i></span>';
-      return '<div class="r">' + chip + '<span class="nm">' + d[0].replace(/&/g, "&amp;") + '</span><span class="num" style="text-align:right">' + fmt(d[1]) + '</span><span class="cap num" style="text-align:right">' + (d[1] / total * 100).toFixed(1) + '%</span></div>';
+      var chip = '<span class="chip sm" style="--c:var(--' + (d[2] || "muted-foreground") + ')"><i data-lucide="' + d[3] + '"></i></span>';
+      return '<div class="r"><span class="chip-name" style="min-width:0">' + chip + '<span class="nm">' + d[0].replace(/&/g, "&amp;") + '</span></span><span class="num muted" style="text-align:right">' + (d[1] / total * 100).toFixed(1) + '%</span><span class="money exp" style="text-align:right">' + fmt(d[1]) + '</span></div>';
     }).join("");
   })();
 })();
@@ -1069,9 +1117,9 @@ svg.chart .grid-l { stroke: var(--hairline); stroke-width: 1; }
     var real = !!(actual && actual.checked);
     document.querySelectorAll("[data-fit]").forEach(function (w) {
       var inner = w.firstElementChild;
-      var s = real ? 1 : Math.min(1, w.clientWidth / 1440);
+      var s = real ? 1 : Math.min(1, w.clientWidth / 1442);
       inner.style.transform = s === 1 ? "none" : "scale(" + s + ")";
-      w.style.height = Math.round(900 * s) + "px";
+      w.style.height = Math.round(902 * s) + "px";
       w.classList.toggle("real", real);
       inner.querySelectorAll(".v-main").forEach(function (m) {
         var c = m.querySelector(".v-content");
