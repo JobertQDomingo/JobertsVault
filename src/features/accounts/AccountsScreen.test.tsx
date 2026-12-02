@@ -51,7 +51,7 @@ test("lists the active accounts in order, with the net balance", async () => {
     "CashCash",
     "BankBank",
     "E-walletE-wallet",
-    "Credit cardCredit card · 6% of limit",
+    "Credit cardCredit card · 6% of limit · Due Nov 5",
   ]);
   expect(screen.getByText("₱8,285.75")).toBeTruthy();
   expect(screen.queryByText("Old Wallet")).toBeNull();
@@ -179,7 +179,34 @@ test("a card's row shows the spending level it has reached (CC-10)", async () =>
     list_accounts: { ...ACCOUNT_LIST, accounts },
   });
   await screen.findByText("Net balance");
-  expect(rows()[3]).toContain("Credit card · 6% of limit · Mid level");
+  expect(rows()[3]).toContain(
+    "Credit card · 6% of limit · Due Nov 5 · Mid level",
+  );
+});
+
+test("an overdue card's row says since when, in red (CC-14)", async () => {
+  const card = ACCOUNTS[3];
+  const accounts = ACCOUNTS.map((a) =>
+    a === card
+      ? {
+          ...a,
+          card: {
+            ...a.card!,
+            statement: { ...a.card!.statement, overdue: true },
+          },
+        }
+      : a,
+  );
+  renderRoute("/accounts", {
+    ...ANSWERS,
+    list_accounts: { ...ACCOUNT_LIST, accounts },
+  });
+  expect((await screen.findByText("Overdue since Nov 5")).className).toBe(
+    "text-danger",
+  );
+  expect(rows()[3]).toContain(
+    "Credit card · 6% of limit · Overdue since Nov 5",
+  );
 });
 
 test("a card's levels that don't rise get the backend's message under them", async () => {

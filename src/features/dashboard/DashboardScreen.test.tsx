@@ -338,7 +338,7 @@ const cardDue = (days: number, accountId = 4) => ({
   days,
 });
 
-test("a card due within 5 days shows a banner with the amount owed and Pay bill (CC-7)", async () => {
+test("a card due within 5 days shows a warning banner with what's left to pay and Pay bill (CC-7, CC-12)", async () => {
   renderRoute("/", {
     ...ANSWERS,
     get_dashboard: { ...DASHBOARD, cardsDue: [cardDue(3)] },
@@ -350,7 +350,7 @@ test("a card due within 5 days shows a banner with the amount owed and Pay bill 
     await screen.findByText(/payment due in 3 days/)
   ).closest<HTMLElement>("[role=status]")!;
   expect(banner.textContent).toBe(
-    "Credit card payment due in 3 days: ₱640.00 owedPay bill",
+    "Credit card payment due in 3 days: ₱640.00 to payPay bill",
   );
   fireEvent.click(within(banner).getByRole("button", { name: "Pay bill" }));
   const dialog = await screen.findByRole("dialog", { name: "Pay credit card" });
@@ -372,6 +372,24 @@ test("the card banner says today and tomorrow (CC-7)", async () => {
   });
   expect(await screen.findByText(/payment due today/)).toBeTruthy();
   expect(screen.getByText(/payment due tomorrow/)).toBeTruthy();
+});
+
+test("an overdue statement gets a danger banner, first among the cards (CC-12)", async () => {
+  renderRoute("/", {
+    ...ANSWERS,
+    get_dashboard: {
+      ...DASHBOARD,
+      cardsDue: [{ ...cardDue(-30), dueDate: "2026-10-06" }, cardDue(3, 2)],
+    },
+  });
+  await screen.findByText(/overdue since/);
+  const [late, soon] = screen.getAllByRole("status");
+  expect(late.textContent).toBe(
+    "Credit card payment overdue since Tue, Oct 6: ₱640.00 to payPay bill",
+  );
+  expect(late.className).toContain("glass-danger");
+  expect(late.querySelector("svg.lucide-credit-card")).toBeTruthy();
+  expect(soon.className).toContain("glass-warning");
 });
 
 // Today is Thu, Nov 5, 2026. The E-wallet (account 3) holds ₱150.00.
@@ -422,7 +440,7 @@ test("a loan payment due soon has a warning banner with Pay, before every other 
   expect(first.className).toContain("glass-warning");
   expect(rest.map((b) => b.textContent)).toEqual([
     "No backup in the last 7 days.Back up now",
-    "Credit card payment due in 3 days: ₱640.00 owedPay bill",
+    "Credit card payment due in 3 days: ₱640.00 to payPay bill",
   ]);
   fireEvent.click(within(first).getByRole("button", { name: "Pay" }));
   // The title names the payment it pays, from the loan list (UI_FLOWS F13).

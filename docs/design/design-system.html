@@ -308,7 +308,7 @@ pre.code { margin: 0; background: var(--surface); border: 1px solid var(--border
       <div class="icon-tile"><span class="ico"><i data-lucide="credit-card" class="s20"></i></span><b>Credit card</b><code class="cap">credit-card</code></div>
       <div class="icon-tile"><span class="ico"><i data-lucide="hand-coins" class="s20"></i></span><b>Debt-free (sidebar)</b><code class="cap">hand-coins</code></div>
       <div class="icon-tile"><span class="ico"><i data-lucide="calendar-range" class="s20"></i></span><b>Forecast (sidebar)</b><code class="cap">calendar-range</code></div>
-      <div class="icon-tile"><span class="ico"><i data-lucide="credit-card" class="s20" style="color:var(--warning)"></i></span><b>A card payment due (banner)</b><code class="cap">credit-card</code></div>
+      <div class="icon-tile"><span class="ico"><i data-lucide="credit-card" class="s20" style="color:var(--warning)"></i></span><b>A card payment due or overdue (banner)</b><code class="cap">credit-card</code></div>
       <div class="icon-tile"><span class="ico"><i data-lucide="calendar-clock" class="s20" style="color:var(--warning)"></i></span><b>A loan payment due (banner)</b><code class="cap">calendar-clock</code></div>
       <div class="icon-tile"><span class="ico"><i data-lucide="octagon-alert" class="s20" style="color:var(--danger)"></i></span><b>Overdue (banner)</b><code class="cap">octagon-alert</code></div>
       <div class="icon-tile"><span class="ico"><i data-lucide="triangle-alert" class="s20" style="color:var(--danger)"></i></span><b>Overdue or short (in a row)</b><code class="cap">triangle-alert</code></div>
@@ -669,7 +669,8 @@ pre.code { margin: 0; background: var(--surface); border: 1px solid var(--border
       <div class="v-card v-banners">
         <div class="v-banner danger"><i data-lucide="octagon-alert"></i><div class="msg">E-wallet loan: <span class="money">₱1,000.00</span> overdue since Mon, Oct 26, and 1 more overdue</div><button class="v-btn secondary sm" type="button">Pay</button></div>
         <div class="v-banner warning"><i data-lucide="calendar-clock"></i><div class="msg">E-wallet loan: <span class="money">₱1,000.00</span> due Wed, Oct 28<div class="cap">E-wallet has <span class="money">₱150.00</span>. Move <span class="money">₱850.00</span> there first.</div></div><button class="v-btn secondary sm" type="button">Pay</button></div>
-        <div class="v-banner warning"><i data-lucide="credit-card"></i><div class="msg">Credit card payment due in 3 days: <span class="money">₱640.00 owed</span></div><button class="v-btn secondary sm" type="button">Pay bill</button></div>
+        <div class="v-banner warning"><i data-lucide="credit-card"></i><div class="msg">Credit card payment due in 3 days: <span class="money">₱640.00</span> to pay</div><button class="v-btn secondary sm" type="button">Pay bill</button></div>
+        <div class="v-banner danger"><i data-lucide="credit-card"></i><div class="msg">Credit card payment overdue since Thu, Nov 5: <span class="money">₱640.00</span> to pay</div><button class="v-btn secondary sm" type="button">Pay bill</button></div>
         <div class="v-banner info"><i data-lucide="repeat"></i><div class="msg">2 recurring transactions are due.</div><button class="v-btn secondary sm" type="button">Review</button></div>
       </div>
       <div class="row" style="justify-content:flex-end;align-items:flex-end">

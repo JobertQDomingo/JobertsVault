@@ -123,6 +123,21 @@ test("a card shows what's owed, what's available and when it's due", () => {
   ).toBeTruthy();
 });
 
+test("an overdue card says since when, in red (CC-14)", () => {
+  renderWithSettings(
+    <AccountRow
+      account={{
+        ...CARD,
+        card: {
+          ...CARD.card!,
+          statement: { ...CARD.card!.statement, overdue: true },
+        },
+      }}
+    />,
+  );
+  expect(screen.getByText("Overdue since Nov 5").className).toBe("text-danger");
+});
+
 test("an expense row shows the category, payee and note, account and amount", () => {
   renderWithSettings(
     <TransactionRow
