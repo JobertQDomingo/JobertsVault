@@ -333,7 +333,8 @@ test("past 8 dates, Coming up says how many more", async () => {
 
 const cardDue = (days: number, accountId = 4) => ({
   accountId,
-  amountOwed: 64000,
+  amount: 64000,
+  dueDate: "2026-11-05",
   days,
 });
 

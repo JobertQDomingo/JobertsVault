@@ -1,5 +1,8 @@
 use chrono::{Datelike, Months, NaiveDate};
+use serde::Serialize;
+use ts_rs::TS;
 
+use crate::domain::forecast::{CardState, first_statement, latest_bill};
 use crate::domain::money::Money;
 
 /// A credit card's current statement cycle and next payment due date (DATA_MODEL §5.5).
@@ -25,11 +28,57 @@ pub fn card_cycle(statement_day: u8, due_day: u8, today: NaiveDate) -> Option<Ca
     })
 }
 
-/// The days left until `due` when the dashboard reminds about it: 5 or fewer, while something is
-/// owed (CC-7, DATA_MODEL §5.5).
-pub fn reminder_days(due: NaiveDate, owed: Money, today: NaiveDate) -> Option<i64> {
-    let days = (due - today).num_days();
-    (owed > Money::ZERO && (0..=5).contains(&days)).then_some(days)
+/// A card's latest statement (CC-12 to CC-14, DATA_MODEL §5.5): what was owed when it closed and
+/// what's left of it to pay. Worked out from the balances, never stored.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct CardStatement {
+    /// C₀: the latest closing date, today or earlier.
+    pub closed_on: NaiveDate,
+    /// D₀: the first due date after `closed_on`, the date that pays it.
+    pub due_on: NaiveDate,
+    /// What was owed when it closed.
+    pub amount: Money,
+    /// What's still to pay on it: never below 0, never more than owed now.
+    pub left: Money,
+    /// False when it closed before the card was added, so nothing says what was on it.
+    pub known: bool,
+    /// Unpaid past its due date, on an active card.
+    pub overdue: bool,
+    /// Still to pay and not past its due date, or overdue: the reminder's statement.
+    #[serde(skip)]
+    pub owing: bool,
+    /// The card's due date: `due_on` while owing, else the one after the current cycle's close.
+    #[serde(skip)]
+    pub due_date: NaiveDate,
+}
+
+/// The latest statement of `card` as of `today` (§5.5). `added_on` is the local date the card was
+/// added; an archived card is never overdue. `None` only near the ends of chrono's date range.
+pub fn card_statement(
+    card: &CardState,
+    added_on: NaiveDate,
+    active: bool,
+    today: NaiveDate,
+) -> Option<CardStatement> {
+    let (due_on, closed_on) = first_statement(card.statement_day, card.due_day, today)?;
+    let cycle_end = card_cycle(card.statement_day, card.due_day, today)?.end;
+    let next_due = card_cycle(card.statement_day, card.due_day, cycle_end.succ_opt()?)?.due;
+    let left = latest_bill(card);
+    let known = closed_on >= added_on;
+    let overdue = known && left > Money::ZERO && due_on < today && active;
+    let owing = known && left > Money::ZERO && (due_on >= today || overdue);
+    Some(CardStatement {
+        closed_on,
+        due_on,
+        amount: card.owed_at_close,
+        left,
+        known,
+        overdue,
+        owing,
+        due_date: if owing { due_on } else { next_due },
+    })
 }
 
 /// That day of `d`'s month, or the month's last day when it's shorter.
@@ -138,26 +187,126 @@ mod tests {
         assert_eq!(card_cycle(20, 5, NaiveDate::MIN), None);
     }
 
-    #[test]
-    fn the_reminder_shows_from_5_days_before_the_due_date_while_something_is_owed() {
-        let owed = Money(64_000);
-        let due = d(2026, 11, 5);
-        assert_eq!(reminder_days(due, owed, d(2026, 10, 30)), None, "6 days");
-        assert_eq!(reminder_days(due, owed, d(2026, 10, 31)), Some(5));
-        assert_eq!(reminder_days(due, owed, d(2026, 11, 4)), Some(1));
-        assert_eq!(
-            reminder_days(due, owed, d(2026, 11, 5)),
-            Some(0),
-            "due today"
-        );
-        assert_eq!(reminder_days(due, Money::ZERO, d(2026, 11, 3)), None);
+    /// Statement 20, due 5 (UI_FLOWS card detail), owing `at_close` when it closed, `paid` since
+    /// and `now` today.
+    fn card(statement_day: u8, due_day: u8, at_close: i64, paid: i64, now: i64) -> CardState {
+        CardState {
+            account_id: 1,
+            statement_day,
+            due_day,
+            owed_now: Money(now),
+            owed_at_close: Money(at_close),
+            paid_since_close: Money(paid),
+        }
+    }
+
+    /// Added Nov 3, before the Nov 20 statement; active.
+    fn statement(c: &CardState, today: NaiveDate) -> CardStatement {
+        card_statement(c, d(2026, 11, 3), true, today).expect("a date inside chrono's range")
     }
 
     #[test]
-    fn the_reminder_counts_days_across_a_month_end() {
+    fn a_part_paid_statement_is_due_with_what_is_left() {
+        // ₱640 owed at the Nov 20 close, ₱200 paid since, ₱260 spent since.
+        let s = statement(&card(20, 5, 64_000, 20_000, 70_000), d(2026, 11, 30));
         assert_eq!(
-            reminder_days(d(2026, 3, 2), Money(1), d(2026, 2, 26)),
-            Some(4)
+            s,
+            CardStatement {
+                closed_on: d(2026, 11, 20),
+                due_on: d(2026, 12, 5),
+                amount: Money(64_000),
+                left: Money(44_000),
+                known: true,
+                overdue: false,
+                owing: true,
+                due_date: d(2026, 12, 5),
+            }
+        );
+    }
+
+    #[test]
+    fn a_paid_statement_moves_the_due_date_to_the_next_one() {
+        // Spending after the close belongs to the Dec 20 statement, due Jan 5.
+        let s = statement(&card(20, 5, 64_000, 64_000, 26_000), d(2026, 11, 30));
+        assert_eq!((s.left, s.owing, s.overdue), (Money::ZERO, false, false));
+        assert_eq!(s.due_date, d(2027, 1, 5));
+    }
+
+    #[test]
+    fn an_unpaid_statement_past_its_due_date_is_overdue_until_the_next_close() {
+        let c = card(20, 5, 64_000, 0, 64_000);
+        let on_the_day = statement(&c, d(2026, 12, 5));
+        assert_eq!((on_the_day.owing, on_the_day.overdue), (true, false));
+        let late = statement(&c, d(2026, 12, 6));
+        assert_eq!((late.owing, late.overdue), (true, true));
+        assert_eq!(late.due_date, d(2026, 12, 5));
+        // Dec 20 closes the next statement, which carries what's left over.
+        let next = statement(&card(20, 5, 64_000, 0, 64_000), d(2026, 12, 20));
+        assert_eq!(
+            (next.closed_on, next.due_on),
+            (d(2026, 12, 20), d(2027, 1, 5))
+        );
+        assert!(next.owing && !next.overdue);
+    }
+
+    #[test]
+    fn an_archived_card_is_never_overdue() {
+        let c = card(20, 5, 64_000, 0, 64_000);
+        let s = card_statement(&c, d(2026, 11, 3), false, d(2026, 12, 6)).unwrap();
+        assert_eq!((s.left, s.owing, s.overdue), (Money(64_000), false, false));
+        assert_eq!(s.due_date, d(2027, 1, 5));
+        // Before its due date it's still the card's next bill.
+        let s = card_statement(&c, d(2026, 11, 3), false, d(2026, 12, 1)).unwrap();
+        assert_eq!((s.owing, s.due_date), (true, d(2026, 12, 5)));
+    }
+
+    #[test]
+    fn on_the_closing_day_the_latest_statement_is_the_one_closing_today() {
+        let s = statement(&card(20, 5, 64_000, 0, 64_000), d(2026, 11, 20));
+        assert_eq!((s.closed_on, s.due_on), (d(2026, 11, 20), d(2026, 12, 5)));
+        assert_eq!((s.owing, s.due_date), (true, d(2026, 12, 5)));
+    }
+
+    #[test]
+    fn a_due_day_on_the_closing_day_is_never_due_today_or_overdue() {
+        let c = card(20, 20, 64_000, 0, 64_000);
+        let s = statement(&c, d(2026, 12, 19));
+        assert_eq!((s.due_on, s.due_date), (d(2026, 12, 20), d(2026, 12, 20)));
+        // On Dec 20 the next statement takes over, holding what's left of this one.
+        let s = statement(&c, d(2026, 12, 20));
+        assert_eq!((s.closed_on, s.due_on), (d(2026, 12, 20), d(2027, 1, 20)));
+        assert!(!s.overdue);
+        // 31 and 31: Feb 28 is both.
+        let c = card(31, 31, 64_000, 0, 64_000);
+        let s = statement(&c, d(2027, 2, 27));
+        assert_eq!((s.closed_on, s.due_on), (d(2027, 1, 31), d(2027, 2, 28)));
+        let s = statement(&c, d(2027, 2, 28));
+        assert_eq!((s.closed_on, s.due_on), (d(2027, 2, 28), d(2027, 3, 31)));
+        assert!(!s.overdue);
+    }
+
+    #[test]
+    fn a_card_in_credit_at_the_close_has_nothing_to_pay() {
+        let s = statement(&card(20, 5, 0, 0, -5_000), d(2026, 11, 30));
+        assert_eq!(
+            (s.amount, s.left, s.owing),
+            (Money::ZERO, Money::ZERO, false)
+        );
+        assert_eq!(s.due_date, d(2027, 1, 5));
+    }
+
+    #[test]
+    fn a_statement_that_closed_before_the_card_was_added_is_unknown() {
+        let c = card(20, 5, 64_000, 0, 64_000);
+        let added = |day| card_statement(&c, d(2026, 11, day), true, d(2026, 12, 6)).unwrap();
+        let s = added(21);
+        assert_eq!((s.known, s.owing, s.overdue), (false, false, false));
+        assert_eq!((s.left, s.due_date), (Money(64_000), d(2027, 1, 5)));
+        let s = added(20);
+        assert_eq!(
+            (s.known, s.overdue),
+            (true, true),
+            "added on the closing day"
         );
     }
 }

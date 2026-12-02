@@ -4,10 +4,11 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use crate::domain::account::{SpendLevel, SpendLevels, card_figures, spend_level};
-use crate::domain::card_cycle::card_cycle;
+use crate::domain::card_cycle::{CardStatement, card_cycle, card_statement};
 use crate::domain::money::Money;
 use crate::error::AppError;
 use crate::repo;
+use crate::services::forecast;
 use crate::services::transactions::parse_date;
 use crate::services::{invalid, new_order, stamp};
 
@@ -101,7 +102,11 @@ pub struct CardSummary {
     pub cycle_spending: Money,
     /// The level `cycle_spending` has reached; none on an archived card (DATA_MODEL §5.18).
     pub spend_level: SpendLevel,
+    /// The next bill still to pay: the latest statement's due date while some of it is left,
+    /// else the one after the current cycle's close (CC-14, DATA_MODEL §5.5).
     pub due_date: NaiveDate,
+    /// The latest statement (CC-12 to CC-14).
+    pub statement: CardStatement,
 }
 
 /// The expense the transaction form is about to save (CC-11).
@@ -497,7 +502,7 @@ fn view(
                 // An archived card takes no new spending, so it shows no level (§5.18).
                 levels: levels_of(&row).filter(|_| !row.archived),
             };
-            Some(card_summary(conn, row.id, balance, terms, today)?)
+            Some(card_summary(conn, &row, terms, today)?)
         }
         _ => None,
     };
@@ -543,17 +548,19 @@ struct CardTerms {
 
 fn card_summary(
     conn: &Connection,
-    id: i64,
-    balance: Money,
+    row: &repo::accounts::Row,
     terms: CardTerms,
     today: NaiveDate,
 ) -> Result<CardSummary, AppError> {
-    let cycle = card_cycle(terms.statement_day, terms.due_day, today).ok_or_else(|| {
-        AppError::Conflict {
-            message: "Today's date is outside the supported range".into(),
-        }
-    })?;
-    let figures = card_figures(balance, terms.credit_limit);
+    let out_of_range = || AppError::Conflict {
+        message: "Today's date is outside the supported range".into(),
+    };
+    let id = row.id;
+    let cycle = card_cycle(terms.statement_day, terms.due_day, today).ok_or_else(out_of_range)?;
+    let (state, _, _) = forecast::card_state(conn, row, terms.statement_day, terms.due_day, today)?;
+    let statement = card_statement(&state, added_on(&row.created_at)?, !row.archived, today)
+        .ok_or_else(out_of_range)?;
+    let figures = card_figures(Money(row.balance), terms.credit_limit);
     // Through today, so a future-dated purchase waits for its date (TXN-8).
     let spent =
         repo::accounts::expenses_between(conn, id, cycle.start, cycle.end.min(today), None)?;
@@ -567,8 +574,18 @@ fn card_summary(
         spend_level: terms
             .levels
             .map_or(SpendLevel::None, |levels| spend_level(Money(spent), levels)),
-        due_date: cycle.due,
+        due_date: statement.due_date,
+        statement,
     })
+}
+
+/// The local date of a `created_at` stamp: the day a card was added (DATA_MODEL §9 item 144).
+fn added_on(created_at: &str) -> Result<NaiveDate, AppError> {
+    DateTime::parse_from_rfc3339(created_at)
+        .map(|t| t.with_timezone(&Local).date_naive())
+        .map_err(|_| AppError::Database {
+            message: "A stored timestamp is invalid".into(),
+        })
 }
 
 fn kind_text(kind: AccountKind) -> &'static str {
@@ -1052,11 +1069,111 @@ mod tests {
         txn(&conn, "expense", 3_200, d(2026, 10, 23), 1, None);
         let summary = get(&conn, visa.id, d(2026, 10, 26)).unwrap().card.unwrap();
         assert_eq!(summary.cycle_spending, Money(600));
-        // UI_FLOWS §5.3: Oct 21 – Nov 20, due Nov 5.
+        // UI_FLOWS §5.3: Oct 21 – Nov 20. The Oct 20 statement closed before the card was added
+        // (Nov 3), so the next bill is the one the cycle closes into (DATA_MODEL §5.5).
         assert_eq!(
             (summary.cycle_start, summary.cycle_end, summary.due_date),
-            (d(2026, 10, 21), d(2026, 11, 20), d(2026, 11, 5))
+            (d(2026, 10, 21), d(2026, 11, 20), d(2026, 12, 5))
         );
+    }
+
+    fn statement_on(conn: &Connection, id: i64, on: NaiveDate) -> CardStatement {
+        get(conn, id, on).unwrap().card.unwrap().statement
+    }
+
+    #[test]
+    fn the_latest_statement_counts_payments_and_refunds_since_it_closed_up_to_today() {
+        let mut conn = db();
+        // Added Nov 3, so the Nov 20 statement is known.
+        let visa = create(&mut conn, card("Visa", 0), now()).unwrap().id;
+        txn(&conn, "expense", 64_000, d(2026, 11, 10), visa, None);
+        // After the close: in the next statement.
+        txn(&conn, "expense", 1_000, d(2026, 11, 21), visa, None);
+        let on = d(2026, 11, 30);
+        let s = statement_on(&conn, visa, on);
+        assert_eq!(
+            (s.closed_on, s.due_on, s.amount, s.left, s.known, s.overdue),
+            (
+                d(2026, 11, 20),
+                d(2026, 12, 5),
+                Money(64_000),
+                Money(64_000),
+                true,
+                false
+            )
+        );
+        txn(&conn, "transfer", 20_000, d(2026, 11, 25), 1, Some(visa));
+        assert_eq!(
+            statement_on(&conn, visa, on).left,
+            Money(44_000),
+            "a part payment"
+        );
+        txn(&conn, "income", 4_000, d(2026, 11, 26), visa, None);
+        assert_eq!(
+            statement_on(&conn, visa, on).left,
+            Money(40_000),
+            "a refund pays it"
+        );
+        txn(&conn, "transfer", 40_000, d(2026, 12, 3), 1, Some(visa));
+        assert_eq!(
+            statement_on(&conn, visa, on).left,
+            Money(40_000),
+            "not paid yet"
+        );
+        assert_eq!(statement_on(&conn, visa, d(2026, 12, 3)).left, Money::ZERO);
+        let summary = get(&conn, visa, d(2026, 12, 3)).unwrap().card.unwrap();
+        assert_eq!(summary.due_date, d(2027, 1, 5), "paid: the next bill");
+    }
+
+    #[test]
+    fn on_the_closing_day_its_spending_and_payments_are_in_the_statement() {
+        let mut conn = db();
+        let visa = create(&mut conn, card("Visa", 0), now()).unwrap().id;
+        txn(&conn, "expense", 64_000, d(2026, 11, 10), visa, None);
+        txn(&conn, "transfer", 64_000, d(2026, 11, 20), 1, Some(visa));
+        txn(&conn, "expense", 500, d(2026, 11, 20), visa, None);
+        let s = statement_on(&conn, visa, d(2026, 11, 20));
+        assert_eq!(
+            (s.closed_on, s.amount, s.left),
+            (d(2026, 11, 20), Money(500), Money(500))
+        );
+        txn(&conn, "transfer", 500, d(2026, 11, 21), 1, Some(visa));
+        let s = statement_on(&conn, visa, d(2026, 11, 21));
+        assert_eq!((s.amount, s.left), (Money(500), Money::ZERO));
+    }
+
+    #[test]
+    fn an_unpaid_statement_goes_overdue_then_carries_into_the_next_one() {
+        let mut conn = db();
+        let visa = create(&mut conn, card("Visa", 0), now()).unwrap().id;
+        txn(&conn, "expense", 64_000, d(2026, 11, 10), visa, None);
+        txn(&conn, "expense", 1_000, d(2026, 12, 1), visa, None);
+        assert!(!statement_on(&conn, visa, d(2026, 12, 5)).overdue);
+        let late = get(&conn, visa, d(2026, 12, 6)).unwrap().card.unwrap();
+        assert!(late.statement.overdue);
+        assert_eq!(late.due_date, d(2026, 12, 5));
+        let next = statement_on(&conn, visa, d(2026, 12, 21));
+        assert_eq!(
+            (next.closed_on, next.amount, next.overdue),
+            (d(2026, 12, 20), Money(65_000), false)
+        );
+        archive(&mut conn, visa, true, now()).unwrap();
+        let shelved = statement_on(&conn, visa, d(2026, 12, 6));
+        assert_eq!((shelved.overdue, shelved.left), (false, Money(64_000)));
+    }
+
+    #[test]
+    fn a_statement_that_closed_before_the_card_was_added_is_unknown() {
+        let mut conn = db();
+        let visa = create(&mut conn, card("Visa", 64_000), now()).unwrap().id;
+        // Oct 20 closed before Nov 3, and Nov 5 has passed.
+        let s = statement_on(&conn, visa, d(2026, 11, 10));
+        assert_eq!(
+            (s.closed_on, s.known, s.overdue),
+            (d(2026, 10, 20), false, false)
+        );
+        // The Nov 20 statement is known.
+        assert!(statement_on(&conn, visa, d(2026, 11, 20)).known);
     }
 
     #[test]

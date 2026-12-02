@@ -175,7 +175,7 @@ fn comparison_window(current: &Period, &PeriodSettings, today, mode: ComparisonM
 fn percent_change(current: Money, compare: Money) -> Option<i64>;  // tenths of a percent; None when compare is 0 (§5.4)
 pub struct CardCycle { start: NaiveDate, end: NaiveDate, due: NaiveDate }  // end = statement closing date
 fn card_cycle(statement_day: u8, due_day: u8, today: NaiveDate) -> Option<CardCycle>;     // §5.5; None past chrono's range
-fn card_statement(..) -> CardStatement;  // Phase 8 (domain/card_cycle.rs), §5.5: from latest_bill, C₀, D₀, the cycle's end, the day added and today: left, known, overdue, owing and the card's due date. It replaces reminder_days
+fn card_statement(card: &CardState, added_on, active: bool, today) -> Option<CardStatement>;  // Phase 8 (domain/card_cycle.rs), §5.5: from latest_bill, C₀, D₀ and the cycle's end: closed_on, due_on, amount, left, known, overdue, and (never sent) owing and the card's due date. It replaces reminder_days
 fn card_figures(balance: Money, credit_limit: Money) -> CardFigures;  // amount owed, available credit, utilization % (§5.1)
 fn bars(period: &Period, &PeriodSettings) -> Option<(Grain, Vec<(NaiveDate, NaiveDate)>)>;  // the chart's bars (DATA_MODEL §5.9)
 fn share(part: Money, total: Money) -> i64;                       // tenths of a percent, rounded half up (§5.10)

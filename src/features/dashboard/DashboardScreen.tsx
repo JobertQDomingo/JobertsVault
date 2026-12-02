@@ -635,8 +635,7 @@ function CardDueBanner({ due, name }: { due: CardDue; name?: string }) {
         </Button>
       }
     >
-      {name} payment due {when}:{" "}
-      <MoneyText amount={due.amountOwed} kind="owed" />
+      {name} payment due {when}: <MoneyText amount={due.amount} kind="owed" />
     </Banner>
   );
 }

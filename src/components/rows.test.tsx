@@ -43,6 +43,14 @@ const CARD = account({
     cycleSpending: 41230,
     spendLevel: "none",
     dueDate: "2026-11-05",
+    statement: {
+      closedOn: "2026-10-20",
+      dueOn: "2026-11-05",
+      amount: 64000,
+      left: 64000,
+      known: true,
+      overdue: false,
+    },
   },
 });
 const GROCERIES: Category = {
